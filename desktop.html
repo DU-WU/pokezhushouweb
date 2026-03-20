@@ -1,0 +1,4036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>破壳守护助手 - 电脑版</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #303133;
+            line-height: 1.6;
+            height: 100%;
+        }
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 2560px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .back-home {
+            text-decoration: none;
+            font-size: 22px;
+            transition: transform 0.2s;
+        }
+        .back-home:hover {
+            transform: scale(1.1);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: #1e88e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .user-details { display: flex; flex-direction: column; }
+        .user-name { font-size: 14px; font-weight: 500; }
+        .user-role { font-size: 12px; opacity: 0.9; }
+        .current-time {
+            font-size: 13px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #67c23a;
+        }
+        .main-content { display: flex; flex: 1; overflow: hidden; }
+        .sidebar {
+            width: 240px;
+            background-color: #ffffff;
+            border-right: 1px solid #e4e7ed;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .nav-menu { flex: 1; padding: 20px 0; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            color: #606266;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background-color: #f5f7fa; color: #1e88e5; }
+        .nav-item.active {
+            background-color: #ecf5ff;
+            color: #1e88e5;
+            border-left-color: #1e88e5;
+            font-weight: 500;
+        }
+        .nav-icon { font-size: 18px; }
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background-color: #f5f7fa;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background-color: #1e88e5; color: #ffffff; }
+        .btn-primary:hover { background-color: #42a5f5; }
+        .btn-default {
+            background-color: #ffffff;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+        .btn-default:hover { color: #1e88e5; border-color: #1e88e5; }
+        .btn-small { padding: 4px 12px; font-size: 12px; }
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .patient-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .patient-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            border-color: #1e88e5;
+        }
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .patient-basic {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .patient-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        .patient-info { display: flex; flex-direction: column; }
+        .patient-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .patient-bed {
+            font-size: 13px;
+            color: #909399;
+            margin-top: 4px;
+        }
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .detail-item { display: flex; flex-direction: column; gap: 3px; }
+        .detail-label { font-size: 11px; color: #909399; }
+        .detail-value { font-size: 14px; font-weight: 500; color: #303133; }
+        .guidance-mode-card {
+            background: linear-gradient(135deg, #ecf5ff 0%, #e6f7ff 100%);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-left: 3px solid #1e88e5;
+        }
+        .guidance-mode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .guidance-mode-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e88e5;
+        }
+        .mode-tag {
+            background-color: #409eff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+        .mode-card-recommend { display: flex; align-items: center; gap: 12px; }
+        .mode-icon { font-size: 28px; }
+        .mode-info { flex: 1; }
+        .mode-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+            display: block;
+        }
+        .mode-desc { font-size: 12px; color: #606266; }
+        .medical-guidance-card {
+            background: linear-gradient(135deg, #fdf6ec 0%, #fff7e6 100%);
+            border-radius: 8px;
+            padding: 14px;
+            border-left: 3px solid #e6a23c;
+        }
+        .guidance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .guidance-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #e6a23c;
+        }
+        .guidance-priority { font-size: 11px; color: #909399; }
+        .guidance-content {
+            font-size: 13px;
+            color: #606266;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .guidance-actions { display: flex; gap: 8px; }
+        .action-btn-small {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn-small.complete { background-color: #67c23a; color: white; }
+        .action-btn-small.detail {
+            background-color: #ffffff;
+            color: #1e88e5;
+            border: 1px solid #1e88e5;
+        }
+        .device-status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .device-status-item {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+        .device-status-info { flex: 1; }
+        .device-status-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #303133;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .device-status-mini-data { display: flex; gap: 20px; }
+        .mini-data-item { font-size: 12px; color: #606266; }
+        .device-status-indicator { display: flex; align-items: center; gap: 8px; }
+        .battery-text { font-size: 12px; color: #909399; }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .action-btn {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: none;
+        }
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        .action-icon { font-size: 32px; }
+        .action-text {
+            font-size: 15px;
+            color: #303133;
+            font-weight: 500;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .data-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid #1e88e5;
+        }
+        .data-icon { font-size: 36px; margin-bottom: 10px; }
+        .data-label {
+            font-size: 13px;
+            color: #909399;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .data-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #303133;
+        }
+        .data-bar {
+            height: 8px;
+            background-color: #ebeef5;
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .bar-fill.contraction { background: linear-gradient(90deg, #67c23a, #85ce61); }
+        .bar-fill.coordination { background: linear-gradient(90deg, #1e88e5, #42a5f5); }
+        .data-status {
+            margin-top: 12px;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            display: inline-block;
+        }
+        .fetal-heart-normal { background-color: #f0f9eb; color: #67c23a; }
+        .fatigue-medium { background-color: #fdf6ec; color: #e6a23c; }
+        .bleeding-normal { background-color: #f0f9eb; color: #67c23a; }
+        .pain-scale {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+        .pain-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ebeef5;
+        }
+        .pain-dot.active { background-color: #f56c6c; }
+        .progress-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .progress-label {
+            width: 100px;
+            font-size: 14px;
+            color: #606266;
+        }
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background-color: #ebeef5;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e88e5, #42a5f5);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        .progress-value {
+            width: 80px;
+            text-align: right;
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .device-status-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .device-item {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .device-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #67c23a;
+        }
+        .device-label { font-size: 13px; color: #909399; }
+        .device-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .monitor-header .patient-header { margin-bottom: 0; }
+        .stage-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background-color: #ecf5ff;
+            color: #1e88e5;
+        }
+        .monitor-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+        .monitor-actions .action-btn {
+            padding: 14px 28px;
+            flex-direction: row;
+        }
+        .btn-icon { font-size: 20px; }
+        .btn-text { font-size: 14px; }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: #ffffff;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+            transition: all 0.2s;
+            margin-bottom: 24px;
+        }
+        .back-btn:hover { color: #1e88e5; border-color: #1e88e5; }
+        .alert-display {
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f0f9eb;
+            color: #67c23a;
+        }
+        .alert-text { flex: 1; font-size: 14px; }
+        .section-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .toggle-devices {
+            font-size: 13px;
+            color: #1e88e5;
+            cursor: pointer;
+        }
+        .voice-category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .category-tab {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #f5f7fa;
+            color: #606266;
+            transition: all 0.2s;
+            border: none;
+        }
+        .category-tab:hover { background-color: #ecf5ff; color: #1e88e5; }
+        .category-tab.active { background-color: #1e88e5; color: #ffffff; }
+        .voice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .voice-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 2px solid transparent;
+        }
+        .voice-item:hover { border-color: #1e88e5; }
+        .voice-item.playing {
+            border-color: #67c23a;
+            background-color: #f0f9eb;
+        }
+        .voice-item .voice-icon { font-size: 32px; }
+        .voice-info { flex: 1; }
+        .voice-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .voice-desc { font-size: 12px; color: #909399; }
+        .voice-duration { font-size: 13px; color: #c0c4cc; }
+        .connected-device-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .connected-device-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 2px solid #67c23a;
+        }
+        .connected-device-card .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .data-grid-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .data-item-mini {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .data-label-mini {
+            font-size: 11px;
+            color: #909399;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .data-value-mini {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e88e5;
+        }
+        .device-actions { display: flex; gap: 10px; }
+        .action-btn-small.disconnect {
+            background-color: #f56c6c;
+            color: white;
+            flex: 1;
+        }
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .search-btn {
+            padding: 12px 28px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .case-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .case-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .case-item:hover { transform: translateX(6px); }
+        .case-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        .case-info { flex: 1; }
+        .case-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .case-detail { font-size: 13px; color: #909399; }
+        .case-arrow { font-size: 24px; color: #c0c4cc; }
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .report-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .report-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .report-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .report-date { font-size: 13px; color: #909399; }
+        .report-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+        .report-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            background-color: #f0f9eb;
+            color: #67c23a;
+        }
+        .report-time { font-size: 13px; color: #606266; }
+        .report-actions { display: flex; gap: 10px; }
+        .action-btn.pdf { background-color: #f56c6c; color: white; }
+        .action-btn.print { background-color: #e6a23c; color: white; }
+        .action-btn.view { background-color: #1e88e5; color: white; }
+        .create-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .stats-summary .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid #67c23a;
+        }
+        .stats-summary .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #303133;
+        }
+        .stats-summary .stat-label {
+            font-size: 14px;
+            color: #909399;
+            margin-top: 10px;
+            display: block;
+        }
+        .chart-placeholder {
+            background-color: #f5f7fa;
+            border-radius: 12px;
+            padding: 48px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .chart-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #909399;
+            display: block;
+        }
+        .chart-desc {
+            font-size: 14px;
+            color: #c0c4cc;
+            margin-top: 8px;
+        }
+        .stats-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .profile-card { max-width: 900px; margin: 0 auto; }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+        }
+        .profile-info { flex: 1; }
+        .profile-name {
+            font-size: 26px;
+            font-weight: 700;
+            color: #303133;
+            margin-bottom: 8px;
+        }
+        .profile-role { font-size: 15px; color: #606266; }
+        .user-hospital {
+            font-size: 13px;
+            color: #909399;
+            display: block;
+            margin-top: 6px;
+        }
+        .menu-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .menu-item {
+            background-color: #ffffff;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .menu-item:first-child { border-radius: 10px 10px 0 0; }
+        .menu-item:last-child {
+            border-radius: 0 0 10px 10px;
+            border-bottom: none;
+        }
+        .menu-item:hover { background-color: #f5f7fa; }
+        .menu-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .menu-icon { font-size: 28px; }
+        .menu-title {
+            font-size: 15px;
+            color: #303133;
+            font-weight: 500;
+        }
+        .menu-arrow { font-size: 20px; color: #c0c4cc; }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 28px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .modal-close {
+            font-size: 32px;
+            color: #909399;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body { padding: 28px; }
+        .detail-section { margin-bottom: 28px; }
+        .detail-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #606266;
+        }
+        .detail-text.warm {
+            background-color: #fdf6ec;
+            padding: 20px;
+            border-radius: 10px;
+            color: #e6a23c;
+        }
+        .detail-text.encourage {
+            background-color: #f0f9eb;
+            padding: 20px;
+            border-radius: 10px;
+            color: #67c23a;
+        }
+        .detail-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .detail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .detail-item { display: flex; gap: 16px; }
+        .item-number { font-weight: 600; color: #1e88e5; }
+        .item-text {
+            flex: 1;
+            font-size: 15px;
+            color: #606266;
+            line-height: 1.6;
+        }
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid #ebeef5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+        .modal-btn {
+            padding: 10px 28px;
+            border-radius: 6px;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modal-btn.secondary {
+            background-color: #f5f7fa;
+            color: #606266;
+        }
+        .modal-btn.primary {
+            background-color: #1e88e5;
+            color: white;
+        }
+        .modal-btn:not(.secondary):not(.primary) {
+            background-color: #1e88e5;
+            color: white;
+        }
+        .case-preview-body .case-header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #303133;
+        }
+        .case-preview-body .case-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #303133;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .case-preview-body .case-hospital {
+            font-size: 15px;
+            color: #606266;
+        }
+        .case-preview-body .case-section { margin-bottom: 28px; }
+        .case-preview-body .case-section-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #303133;
+            display: block;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .case-preview-body .case-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .case-preview-body .case-info-item { display: flex; }
+        .case-preview-body .case-info-label {
+            font-size: 14px;
+            color: #909399;
+            width: 100px;
+        }
+        .case-preview-body .case-info-value {
+            font-size: 14px;
+            color: #303133;
+            font-weight: 500;
+        }
+        .case-preview-body .table-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .case-preview-body .table-header {
+            font-weight: 600;
+            color: #303133;
+            font-size: 14px;
+        }
+        .case-preview-body .table-cell {
+            font-size: 13px;
+            color: #606266;
+            text-align: center;
+        }
+        .case-preview-body .case-summary {
+            background-color: #f5f7fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .case-preview-body .case-summary-text {
+            font-size: 15px;
+            color: #606266;
+            line-height: 1.8;
+        }
+        .case-preview-body .case-footer {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            margin-top: 28px;
+        }
+        .case-preview-body .case-sign {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .case-preview-body .sign-label {
+            font-size: 14px;
+            color: #606266;
+        }
+        .case-preview-body .sign-line {
+            flex: 1;
+            border-bottom: 1px solid #303133;
+        }
+        
+        /* 新增样式 - 蓝牙相关 */
+        .bluetooth-status {
+            background-color: #f5f7fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-label {
+            font-size: 14px;
+            color: #606266;
+        }
+        
+        .status-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .status-value.available {
+            color: #67c23a;
+        }
+        
+        .status-value.unavailable {
+            color: #f56c6c;
+        }
+        
+        .scan-section {
+            margin-bottom: 20px;
+        }
+        
+        .scan-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .scan-btn:hover {
+            background-color: #42a5f5;
+        }
+        
+        .scan-btn.scanning {
+            background-color: #909399;
+        }
+        
+        .list-title {
+            font-size: 14px;
+            color: #606266;
+            margin-bottom: 16px;
+            display: block;
+        }
+        
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .device-item {
+            background-color: #ffffff;
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .device-item:hover {
+            border-color: #1e88e5;
+        }
+        
+        .device-item.selected {
+            border-color: #1e88e5;
+            background-color: #ecf5ff;
+        }
+        
+        .device-item-info {
+            flex: 1;
+        }
+        
+        .device-item-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #303133;
+            display: block;
+        }
+        
+        .device-item-id {
+            font-size: 12px;
+            color: #909399;
+            display: block;
+        }
+        
+        .device-item-rssi {
+            font-size: 12px;
+            color: #909399;
+            display: block;
+        }
+        
+        .device-item-check {
+            font-size: 24px;
+            color: #67c23a;
+        }
+        
+        .connect-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #67c23a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .connect-btn:hover {
+            background-color: #85ce61;
+        }
+        
+        .tip-text {
+            font-size: 13px;
+            color: #909399;
+            text-align: center;
+            padding: 16px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .report-actions-top {
+            margin-bottom: 20px;
+        }
+        
+        .device-list-section {
+            margin-bottom: 20px;
+        }
+        
+        .no-devices {
+            padding: 32px;
+            text-align: center;
+            color: #909399;
+        }
+        
+        .add-device-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+        
+        .add-device-btn:hover {
+            background-color: #42a5f5;
+        }
+        
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+        
+        /* 双列布局 */
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        /* 高级板块样式 */
+        .section-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+            border: 1px solid rgba(229, 231, 235, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .section-card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .section-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .section-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .section-card-icon.bluetooth {
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+        }
+
+        .section-card-icon.voice {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .section-card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.3px;
+        }
+
+        .section-card-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* 优化的按钮样式 */
+        .action-btn-premium {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .action-btn-premium.primary {
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+        }
+
+        .action-btn-premium.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 136, 229, 0.4);
+        }
+
+        .action-btn-premium.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .action-btn-premium.success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* 优化的设备卡片 */
+        .connected-device-card-premium {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.25s ease;
+        }
+
+        .connected-device-card-premium:hover {
+            border-color: #1e88e5;
+            box-shadow: 0 4px 16px rgba(30, 136, 229, 0.12);
+        }
+
+        /* 优化的语音卡片 */
+        .voice-item-premium {
+            background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .voice-item-premium:hover {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            transform: translateX(4px);
+        }
+
+        .voice-item-premium.playing {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+
+        /* 优化的分类标签 */
+        .category-tab-premium {
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #f3f4f6;
+            color: #6b7280;
+            border: none;
+            transition: all 0.25s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .category-tab-premium:hover {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .category-tab-premium.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        /* 优化的状态显示 */
+        .status-badge-premium {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-badge-premium.available {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #059669;
+        }
+
+        .status-dot-premium {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot-premium.green {
+            background-color: #10b981;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="header-title">
+                <a href="index.html" class="back-home" title="返回首页">🏠</a>
+                <span>🏥</span>
+                破壳守护助手 - 电脑版
+            </div>
+            <div class="header-right">
+                <div class="current-time" id="currentTime">2024-01-15 14:30:00</div>
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    系统正常
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张医生</div>
+                        <div class="user-role">产科主治医师</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-menu">
+                    <div class="nav-item active" onclick="switchNav('dashboard')">
+                        <span class="nav-icon">📊</span>
+                        <span>首页</span>
+                    </div>
+                    <div class="nav-item" onclick="switchNav('monitor')">
+                        <span class="nav-icon">📈</span>
+                        <span>实时监测</span>
+                    </div>
+                    <div class="nav-item" onclick="switchNav('guide')">
+                        <span class="nav-icon">👩⚕️</span>
+                        <span>设备与引导</span>
+                    </div>
+                    <div class="nav-item" onclick="switchNav('data')">
+                        <span class="nav-icon">📁</span>
+                        <span>数据中心</span>
+                    </div>
+                    <div class="nav-item" onclick="switchNav('profile')">
+                        <span class="nav-icon">⚙️</span>
+                        <span>个人设置</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="page active" id="page-dashboard">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">已连接设备 (2)</div>
+                            <div class="toggle-devices" onclick="toggleShowAllDevices()">收起</div>
+                        </div>
+                        <div class="device-status-list" id="device-status-list">
+                            <div class="device-status-item">
+                                <div class="device-status-info">
+                                    <span class="device-status-name">LAPTOP-M39L33LP</span>
+                                    <div class="device-status-mini-data">
+                                        <span class="mini-data-item">宫缩: 65 mmHg</span>
+                                        <span class="mini-data-item">胎心: 112 bpm</span>
+                                    </div>
+                                </div>
+                                <div class="device-status-indicator">
+                                    <div class="status-dot"></div>
+                                    <span class="battery-text">100%</span>
+                                </div>
+                            </div>
+                            <div class="device-status-item">
+                                <div class="device-status-info">
+                                    <span class="device-status-name">NGOBRocUnmMGWnyFAl5jge00g</span>
+                                    <div class="device-status-mini-data">
+                                        <span class="mini-data-item">宫缩: 1 mmHg</span>
+                                        <span class="mini-data-item">胎心: 140 bpm</span>
+                                    </div>
+                                </div>
+                                <div class="device-status-indicator">
+                                    <div class="status-dot"></div>
+                                    <span class="battery-text">98%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="section-title">当前产房概览</span>
+                        <div class="alert-display">
+                            <span class="alert-text">产房运行正常</span>
+                        </div>
+                        <div class="patient-grid">
+                            <div class="patient-card" onclick="goToMonitor('1')">
+                                <div class="patient-header">
+                                    <div class="patient-basic">
+                                        <div class="patient-avatar">A</div>
+                                        <div class="patient-info">
+                                            <div class="patient-name">产妇A</div>
+                                            <div class="patient-bed">床位 101</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="patient-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">产程阶段：</span>
+                                        <span class="detail-value">活跃期</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">监测时长：</span>
+                                        <span class="detail-value">2小时30分</span>
+                                    </div>
+                                </div>
+                                <div class="guidance-mode-card">
+                                    <div class="guidance-mode-header">
+                                        <span class="guidance-mode-title">智能推荐引导模式</span>
+                                        <span class="mode-tag">推荐</span>
+                                    </div>
+                                    <div class="mode-card-recommend">
+                                        <span class="mode-icon">🌊</span>
+                                        <div class="mode-info">
+                                            <span class="mode-name">呼吸引导模式</span>
+                                            <span class="mode-desc">配合宫缩节奏，深呼吸放松</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="medical-guidance-card">
+                                    <div class="guidance-header">
+                                        <span class="guidance-title">AI医护操作指引</span>
+                                        <span class="guidance-priority">优先级：高</span>
+                                    </div>
+                                    <span class="guidance-content">保持规律呼吸，适当变换体位，宫口正在顺利扩张中。</span>
+                                    <div class="guidance-actions">
+                                        <button class="action-btn-small complete" onclick="event.stopPropagation()">已完成</button>
+                                        <button class="action-btn-small detail" onclick="event.stopPropagation(); showDetailModal()">查看详情</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-card" onclick="goToMonitor('2')">
+                                <div class="patient-header">
+                                    <div class="patient-basic">
+                                        <div class="patient-avatar">B</div>
+                                        <div class="patient-info">
+                                            <div class="patient-name">产妇B</div>
+                                            <div class="patient-bed">床位 102</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="patient-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">产程阶段：</span>
+                                        <span class="detail-value">第二产程</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">监测时长：</span>
+                                        <span class="detail-value">4小时15分</span>
+                                    </div>
+                                </div>
+                                <div class="guidance-mode-card">
+                                    <div class="guidance-mode-header">
+                                        <span class="guidance-mode-title">智能推荐引导模式</span>
+                                        <span class="mode-tag">重点</span>
+                                    </div>
+                                    <div class="mode-card-recommend">
+                                        <span class="mode-icon">💪</span>
+                                        <div class="mode-info">
+                                            <span class="mode-name">用力引导模式</span>
+                                            <span class="mode-desc">宫缩时正确用力，配合呼吸</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="medical-guidance-card">
+                                    <div class="guidance-header">
+                                        <span class="guidance-title">AI医护操作指引</span>
+                                        <span class="guidance-priority">优先级：高</span>
+                                    </div>
+                                    <span class="guidance-content">疲劳程度较高，建议适当休息，宫缩时深吸一口气然后向下用力。</span>
+                                    <div class="guidance-actions">
+                                        <button class="action-btn-small complete" onclick="event.stopPropagation()">已完成</button>
+                                        <button class="action-btn-small detail" onclick="event.stopPropagation(); showDetailModal()">查看详情</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-card" onclick="goToMonitor('3')">
+                                <div class="patient-header">
+                                    <div class="patient-basic">
+                                        <div class="patient-avatar">C</div>
+                                        <div class="patient-info">
+                                            <div class="patient-name">产妇C</div>
+                                            <div class="patient-bed">床位 103</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="patient-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">产程阶段：</span>
+                                        <span class="detail-value">潜伏期</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">监测时长：</span>
+                                        <span class="detail-value">1小时10分</span>
+                                    </div>
+                                </div>
+                                <div class="guidance-mode-card">
+                                    <div class="guidance-mode-header">
+                                        <span class="guidance-mode-title">智能推荐引导模式</span>
+                                    </div>
+                                    <div class="mode-card-recommend">
+                                        <span class="mode-icon">😌</span>
+                                        <div class="mode-info">
+                                            <span class="mode-name">放松模式</span>
+                                            <span class="mode-desc">保存体力，适当活动</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="medical-guidance-card">
+                                    <div class="guidance-header">
+                                        <span class="guidance-title">AI医护操作指引</span>
+                                        <span class="guidance-priority">优先级：中</span>
+                                    </div>
+                                    <span class="guidance-content">产程刚刚开始，建议保持放松，适当活动，保存体力。</span>
+                                    <div class="guidance-actions">
+                                        <button class="action-btn-small complete" onclick="event.stopPropagation()">已完成</button>
+                                        <button class="action-btn-small detail" onclick="event.stopPropagation(); showDetailModal()">查看详情</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="section-title">快捷操作</span>
+                        <div class="quick-actions">
+                            <div class="action-btn" onclick="refreshData()">
+                                <span class="action-icon">🔄</span>
+                                <span class="action-text">刷新数据</span>
+                            </div>
+                            <div class="action-btn" onclick="switchNav('guide')">
+                                <span class="action-icon">👩⚕️</span>
+                                <span class="action-text">设备与引导</span>
+                            </div>
+                            <div class="action-btn" onclick="switchNav('data')">
+                                <span class="action-icon">📊</span>
+                                <span class="action-text">数据中心</span>
+                            </div>
+                            <div class="action-btn" onclick="switchNav('profile')">
+                                <span class="action-icon">⚙️</span>
+                                <span class="action-text">设置</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-monitor">
+                    <button class="back-btn" onclick="switchNav('dashboard')">
+                        <span>←</span>
+                        <span>返回首页</span>
+                    </button>
+                    <div class="card">
+                        <div class="monitor-header">
+                            <div class="patient-header">
+                                <div class="patient-basic">
+                                    <div class="patient-avatar">A</div>
+                                    <div class="patient-info">
+                                        <div class="patient-name">产妇A</div>
+                                        <div class="patient-bed">床位: 101</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="patient-stage">
+                                <div class="stage-badge">活跃期</div>
+                            </div>
+                        </div>
+                        <span class="section-title">实时监测数据</span>
+                        <div class="data-grid">
+                            <div class="data-card">
+                                <span class="data-icon">📈</span>
+                                <span class="data-label">宫缩压力</span>
+                                <span class="data-value">65 mmHg</span>
+                                <div class="data-bar">
+                                    <div class="bar-fill contraction" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="data-card">
+                                <span class="data-icon">💓</span>
+                                <span class="data-label">胎心率</span>
+                                <span class="data-value">142 bpm</span>
+                                <div class="data-status fetal-heart-normal">正常</div>
+                            </div>
+                            <div class="data-card">
+                                <span class="data-icon">⚡</span>
+                                <span class="data-label">用力协调性</span>
+                                <span class="data-value">68%</span>
+                                <div class="data-bar">
+                                    <div class="bar-fill coordination" style="width: 68%"></div>
+                                </div>
+                            </div>
+                            <div class="data-card">
+                                <span class="data-icon">😴</span>
+                                <span class="data-label">疲劳指数</span>
+                                <span class="data-value">45%</span>
+                                <div class="data-status fatigue-medium">中等</div>
+                            </div>
+                            <div class="data-card">
+                                <span class="data-icon">💊</span>
+                                <span class="data-label">疼痛指数</span>
+                                <span class="data-value">6/10</span>
+                                <div class="pain-scale">
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot active"></div>
+                                    <div class="pain-dot"></div>
+                                    <div class="pain-dot"></div>
+                                    <div class="pain-dot"></div>
+                                    <div class="pain-dot"></div>
+                                </div>
+                            </div>
+                            <div class="data-card">
+                                <span class="data-icon">🩸</span>
+                                <span class="data-label">出血量估算</span>
+                                <span class="data-value">80 ml</span>
+                                <div class="data-status bleeding-normal">正常</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <span class="section-title">产程进展</span>
+                        <div class="progress-section">
+                            <div class="progress-item">
+                                <span class="progress-label">宫口扩张</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%"></div>
+                                </div>
+                                <span class="progress-value">5 cm</span>
+                            </div>
+                            <div class="progress-item">
+                                <span class="progress-label">胎头下降</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <span class="progress-value">0 位</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <span class="section-title">设备状态</span>
+                        <div class="device-status-section">
+                            <div class="device-item">
+                                <div class="device-indicator"></div>
+                                <span class="device-label">设备连接</span>
+                                <span class="device-value">已连接</span>
+                            </div>
+                            <div class="device-item">
+                                <span class="data-icon">🔋</span>
+                                <span class="device-label">设备电量</span>
+                                <span class="device-value">100%</span>
+                            </div>
+                            <div class="device-item">
+                                <span class="device-label">最后更新</span>
+                                <span class="device-value">刚刚</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monitor-actions">
+                        <div class="action-btn" onclick="refreshData()">
+                            <span class="btn-icon">🔄</span>
+                            <span class="btn-text">刷新数据</span>
+                        </div>
+                        <div class="action-btn" onclick="triggerAlert()">
+                            <span class="btn-icon">🚨</span>
+                            <span class="btn-text">触发预警</span>
+                        </div>
+                        <div class="action-btn" onclick="switchNav('dashboard')">
+                            <span class="btn-icon">←</span>
+                            <span class="btn-text">返回</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-guide">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div class="section-card-icon bluetooth">📱</div>
+                            <div>
+                                <div class="section-card-title">医疗设备连接</div>
+                                <div class="section-card-subtitle">蓝牙连接与实时数据监护</div>
+                            </div>
+                        </div>
+
+                        <div class="bluetooth-status" style="margin-bottom: 24px; background-color: #f9fafb; border-radius: 12px; padding: 20px;">
+                            <div class="status-item">
+                                <span class="status-label" style="font-weight: 500; color: #374151;">蓝牙状态：</span>
+                                <span class="status-badge-premium available">
+                                    <div class="status-dot-premium green"></div>
+                                    已开启
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="scan-section" style="margin-bottom: 24px;">
+                            <button class="action-btn-premium primary" onclick="startBluetoothScan()">
+                                <span>🔍</span>
+                                扫描蓝牙设备
+                            </button>
+                        </div>
+
+                        <div class="device-list-section" id="found-devices-section" style="display: none; margin-bottom: 24px;">
+                            <span class="list-title" style="font-size: 14px; font-weight: 600; color: #374151; display: block; margin-bottom: 16px;">发现的设备：</span>
+                            <div class="device-list" id="found-devices-list">
+                                <div class="device-item" onclick="selectDevice(this, 'Device1')" style="border-radius: 12px;">
+                                    <div class="device-item-info">
+                                        <span class="device-item-name" style="font-weight: 600;">蓝牙设备1</span>
+                                        <span class="device-item-id">00:11:22:33:44:55</span>
+                                        <span class="device-item-rssi">信号强度: -55 dBm</span>
+                                    </div>
+                                </div>
+                                <div class="device-item" onclick="selectDevice(this, 'Device2')" style="border-radius: 12px;">
+                                    <div class="device-item-info">
+                                        <span class="device-item-name" style="font-weight: 600;">医疗监护仪</span>
+                                        <span class="device-item-id">AA:BB:CC:DD:EE:FF</span>
+                                        <span class="device-item-rssi">信号强度: -42 dBm</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="connect-btn-container" style="display: none; margin-bottom: 24px;">
+                            <button class="action-btn-premium success" onclick="connectSelectedDevice()">
+                                <span>🔗</span>
+                                连接选中设备
+                            </button>
+                        </div>
+                        
+                        <div id="tip-text-container" style="display: none; margin-bottom: 24px;">
+                            <div class="tip-text" style="border-radius: 12px;">💡 请先从上方列表中选择一个设备</div>
+                        </div>
+
+                        <div class="connected-devices-section">
+                            <span class="list-title" style="font-size: 14px; font-weight: 600; color: #374151; display: block; margin-bottom: 16px;">已连接设备 (2)：</span>
+                            <div class="connected-device-list">
+                                <div class="connected-device-card-premium">
+                                    <div class="device-header" style="margin-bottom: 16px;">
+                                        <div class="device-info">
+                                            <div class="device-name" style="font-weight: 600; color: #1f2937;">LAPTOP-M39L33LP</div>
+                                            <div class="device-id" style="font-size: 12px;">设备ID: 50:B8:A6:10:E7:37</div>
+                                        </div>
+                                        <div class="status-indicator">
+                                            <div class="status-dot" style="background-color: #10b981;"></div>
+                                            <span class="status-text" style="color: #059669; font-weight: 500;">已连接</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="data-grid-mini" style="margin-bottom: 16px;">
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #1e40af;">宫缩</span>
+                                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;">65 mmHg</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #1e40af;">胎心</span>
+                                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;">112 bpm</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #4b5563;">肌电</span>
+                                            <span class="data-value-mini" style="color: #374151; font-weight: 700;">60</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #4b5563;">协调</span>
+                                            <span class="data-value-mini" style="color: #374151; font-weight: 700;">32%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="device-actions">
+                                        <button class="action-btn-small disconnect" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; border-radius: 8px;" onclick="disconnectStaticDevice(event, 0)">断开</button>
+                                    </div>
+                                </div>
+                                <div class="connected-device-card-premium">
+                                    <div class="device-header" style="margin-bottom: 16px;">
+                                        <div class="device-info">
+                                            <div class="device-name" style="font-weight: 600; color: #1f2937;">NGOBRocUnmMGWnyFAl5jge00g</div>
+                                            <div class="device-id" style="font-size: 12px;">设备ID: 55:FA:E1:2B:D1:92</div>
+                                        </div>
+                                        <div class="status-indicator">
+                                            <div class="status-dot" style="background-color: #10b981;"></div>
+                                            <span class="status-text" style="color: #059669; font-weight: 500;">已连接</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="data-grid-mini" style="margin-bottom: 16px;">
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #1e40af;">宫缩</span>
+                                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;">1 mmHg</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #1e40af;">胎心</span>
+                                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;">140 bpm</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #4b5563;">肌电</span>
+                                            <span class="data-value-mini" style="color: #374151; font-weight: 700;">0</span>
+                                        </div>
+                                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                                            <span class="data-label-mini" style="color: #4b5563;">协调</span>
+                                            <span class="data-value-mini" style="color: #374151; font-weight: 700;">0%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="device-actions">
+                                        <button class="action-btn-small disconnect" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; border-radius: 8px;" onclick="disconnectStaticDevice(event, 1)">断开</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div class="section-card-icon voice">🎵</div>
+                            <div>
+                                <div class="section-card-title">产程引导语音</div>
+                                <div class="section-card-subtitle">呼吸引导、心理支持与用力指导</div>
+                            </div>
+                        </div>
+                        
+                        <div class="voice-category-tabs" style="margin-bottom: 28px;">
+                            <button class="category-tab-premium active" onclick="selectVoiceCategory('all')">全部</button>
+                            <button class="category-tab-premium" onclick="selectVoiceCategory('breathing')">呼吸</button>
+                            <button class="category-tab-premium" onclick="selectVoiceCategory('encouragement')">鼓励</button>
+                            <button class="category-tab-premium" onclick="selectVoiceCategory('relaxation')">放松</button>
+                            <button class="category-tab-premium" onclick="selectVoiceCategory('pushing')">用力</button>
+                        </div>
+                        
+                        <div class="voice-list" style="gap: 14px;">
+                            <div class="voice-item-premium" onclick="playVoice(0)">
+                                <span class="voice-icon" style="font-size: 36px;">🌊</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">深呼吸引导</span>
+                                    <span class="voice-desc" style="font-size: 13px;">跟随节奏，慢慢呼吸，放松身心</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">2:30</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(1)">
+                                <span class="voice-icon" style="font-size: 36px;">💪</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">加油，你可以的</span>
+                                    <span class="voice-desc" style="font-size: 13px;">温暖鼓励，增强信心</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">1:45</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(2)">
+                                <span class="voice-icon" style="font-size: 36px;">😌</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">渐进式肌肉放松</span>
+                                    <span class="voice-desc" style="font-size: 13px;">从头部到脚部，逐步放松身体</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">5:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(3)">
+                                <span class="voice-icon" style="font-size: 36px;">🔥</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">宫缩用力指导</span>
+                                    <span class="voice-desc" style="font-size: 13px;">宫缩来临时的正确用力方法</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">3:20</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(4)">
+                                <span class="voice-icon" style="font-size: 36px;">🌬️</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">拉玛泽呼吸法</span>
+                                    <span class="voice-desc" style="font-size: 13px;">专业呼吸法，缓解分娩疼痛</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">4:15</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(5)">
+                                <span class="voice-icon" style="font-size: 36px;">🌈</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">想象放松</span>
+                                    <span class="voice-desc" style="font-size: 13px;">引导式想象，带你到宁静的地方</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">6:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(6)">
+                                <span class="voice-icon" style="font-size: 36px;">👨‍👩‍👧</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">家人的支持</span>
+                                    <span class="voice-desc" style="font-size: 13px;">模拟家人声音，给予温暖支持</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">2:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(7)">
+                                <span class="voice-icon" style="font-size: 36px;">👶</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">第二产程指导</span>
+                                    <span class="voice-desc" style="font-size: 13px;">宝宝即将出生时的专业指导</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">3:45</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(8)">
+                                <span class="voice-icon" style="font-size: 36px;">💆</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">疼痛缓解技巧</span>
+                                    <span class="voice-desc" style="font-size: 13px;">多种方法帮助你缓解疼痛</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">4:30</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(9)">
+                                <span class="voice-icon" style="font-size: 36px;">⏰</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">第一产程指导</span>
+                                    <span class="voice-desc" style="font-size: 13px;">潜伏期和活跃期的应对方法</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">5:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(10)">
+                                <span class="voice-icon" style="font-size: 36px;">⭐</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">相信自己</span>
+                                    <span class="voice-desc" style="font-size: 13px;">建立信心，相信自己的身体</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">2:30</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(11)">
+                                <span class="voice-icon" style="font-size: 36px;">⚽</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">分娩球运动</span>
+                                    <span class="voice-desc" style="font-size: 13px;">利用分娩球缓解不适</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">3:30</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(12)">
+                                <span class="voice-icon" style="font-size: 36px;">🛋️</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">宫缩间隙休息</span>
+                                    <span class="voice-desc" style="font-size: 13px;">抓紧时间恢复体力</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">2:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(13)">
+                                <span class="voice-icon" style="font-size: 36px;">🧘</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">正念冥想</span>
+                                    <span class="voice-desc" style="font-size: 13px;">专注于当下，平静内心</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">5:30</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(14)">
+                                <span class="voice-icon" style="font-size: 36px;">🌟</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">第三产程指导</span>
+                                    <span class="voice-desc" style="font-size: 13px;">胎盘娩出和产后观察</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">3:00</span>
+                            </div>
+                            <div class="voice-item-premium" onclick="playVoice(15)">
+                                <span class="voice-icon" style="font-size: 36px;">🍼</span>
+                                <div class="voice-info">
+                                    <span class="voice-title" style="font-weight: 600; font-size: 15px;">母乳喂养准备</span>
+                                    <span class="voice-desc" style="font-size: 13px;">产后早接触早吸吮</span>
+                                </div>
+                                <span class="voice-duration" style="font-size: 14px; font-weight: 600; color: #6b7280;">3:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-data">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <span class="section-title" style="margin-bottom: 0;">📊 数据中心</span>
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="refreshDesktopData()" style="background: linear-gradient(135deg, #67c23a 0%, #5daf34 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;">🔄 刷新</button>
+                                <button onclick="exportAllPDFDesktop()" style="background: linear-gradient(135deg, #f56c6c 0%, #c45656 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;">📄 导出全部PDF</button>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-summary">
+                            <div class="stat-card" style="border-left: 4px solid #1e88e5;">
+                                <span class="stat-value" id="desktop-total-patients">5</span>
+                                <span class="stat-label">在院产妇</span>
+                            </div>
+                            <div class="stat-card" style="border-left: 4px solid #67c23a;">
+                                <span class="stat-value" id="desktop-monitoring">3</span>
+                                <span class="stat-label">监测中</span>
+                            </div>
+                            <div class="stat-card" style="border-left: 4px solid #e6a23c;">
+                                <span class="stat-value" id="desktop-births">1</span>
+                                <span class="stat-label">今日分娩</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="section-title">📈 今日趋势</span>
+                        <div style="position: relative; height: 250px;">
+                            <canvas id="desktopTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <span class="section-title" style="margin-bottom: 0;">👩‍⚕️ 产妇数据列表</span>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="desktopPatientSearch" placeholder="搜索姓名/ID..." style="padding: 8px 12px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 13px; width: 150px;" oninput="filterDesktopPatients()">
+                                <select id="desktopStatusFilter" style="padding: 8px 12px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 13px;" onchange="filterDesktopPatients()">
+                                    <option value="">全部状态</option>
+                                    <option value="monitoring">监测中</option>
+                                    <option value="alert">预警</option>
+                                    <option value="complete">已完成</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="desktop-patient-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="section-title">📄 产程报告</span>
+                        <div id="desktop-reports-list" style="display: flex; flex-direction: column; gap: 12px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page-profile">
+                    <div class="profile-card">
+                        <div class="card">
+                            <div class="user-section">
+                                <div class="profile-avatar">张</div>
+                                <div class="profile-info">
+                                    <div class="profile-name">张医生</div>
+                                    <div class="profile-role">产科主治医师 · XX市妇幼保健院</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <span class="section-title">设备管理</span>
+                            <div class="device-list">
+                                <div class="device-item">
+                                    <span class="menu-icon">📱</span>
+                                    <div class="device-info">
+                                        <span class="device-name">LAPTOP-M39L33LP</span>
+                                        <div class="device-mini-data">
+                                            <span class="mini-data-item">宫缩: 65 mmHg</span>
+                                            <span class="mini-data-item">胎心: 112 bpm</span>
+                                        </div>
+                                    </div>
+                                    <div class="device-status">
+                                        <div class="status-dot"></div>
+                                        <span class="battery-text">100%</span>
+                                    </div>
+                                </div>
+                                <div class="device-item">
+                                    <span class="menu-icon">📱</span>
+                                    <div class="device-info">
+                                        <span class="device-name">NGOBRocUnmMGWnyFAl5jge00g</span>
+                                        <div class="device-mini-data">
+                                            <span class="mini-data-item">宫缩: 1 mmHg</span>
+                                            <span class="mini-data-item">胎心: 140 bpm</span>
+                                        </div>
+                                    </div>
+                                    <div class="device-status">
+                                        <div class="status-dot"></div>
+                                        <span class="battery-text">98%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="add-device-btn">添加设备</button>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="menu-section">
+                                <div class="menu-item" onclick="showHelpModal()">
+                                    <div class="menu-left">
+                                        <span class="menu-icon">📚</span>
+                                        <span class="menu-title">技术文档与帮助</span>
+                                    </div>
+                                    <span class="menu-arrow">&gt;</span>
+                                </div>
+                                
+                                <div class="menu-item" onclick="showAboutModal()">
+                                    <div class="menu-left">
+                                        <span class="menu-icon">ℹ️</span>
+                                        <span class="menu-title">关于我们/知识产权</span>
+                                    </div>
+                                    <span class="menu-arrow">&gt;</span>
+                                </div>
+                                
+                                <div class="menu-item" onclick="showSettingsModal()">
+                                    <div class="menu-left">
+                                        <span class="menu-icon">⚙️</span>
+                                        <span class="menu-title">账号与隐私设置</span>
+                                    </div>
+                                    <span class="menu-arrow">&gt;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detail-modal" onclick="closeDetailModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">医护操作指引详情</span>
+                <span class="modal-close" onclick="closeDetailModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <span class="detail-text warm">亲爱的准妈妈，您现在宫口已开至5cm，这是产程中非常关键的阶段。请您放松心情，我们会一直陪伴在您身边。</span>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-title">具体操作建议：</span>
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <span class="item-number">1.</span>
+                            <span class="item-text">呼吸调整：请保持深呼吸，用鼻子吸气，嘴巴呼气，保持节奏</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">2.</span>
+                            <span class="item-text">体位选择：可以选择侧卧位或半坐位，找到最舒适的姿势</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">3.</span>
+                            <span class="item-text">放松技巧：轻轻按摩腰部，缓解宫缩时可以用手轻轻抚摸腹部</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">4.</span>
+                            <span class="item-text">能量补充：适当补充水分和能量食品</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-text encourage">请相信自己，您做得非常棒！宝宝也在和您一起努力。我们一起加油，迎接新生命的到来！💪</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeDetailModal()">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="case-modal" onclick="closeCasePreview()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">实时病例预览</span>
+                <span class="modal-close" onclick="closeCasePreview()">×</span>
+            </div>
+            <div class="modal-body case-preview-body">
+                <div class="case-header">
+                    <span class="case-title">产程观察记录单</span>
+                    <span class="case-hospital">XX市妇幼保健院</span>
+                </div>
+                
+                <div class="case-section">
+                    <span class="case-section-title">基本信息</span>
+                    <div class="case-info-grid">
+                        <div class="case-info-item">
+                            <span class="case-info-label">姓名：</span>
+                            <span class="case-info-value" id="case-name">待录入</span>
+                        </div>
+                        <div class="case-info-item">
+                            <span class="case-info-label">年龄：</span>
+                            <span class="case-info-value" id="case-age">28岁</span>
+                        </div>
+                        <div class="case-info-item">
+                            <span class="case-info-label">住院号：</span>
+                            <span class="case-info-value" id="case-hospital-id">202401001</span>
+                        </div>
+                        <div class="case-info-item">
+                            <span class="case-info-label">孕周：</span>
+                            <span class="case-info-value" id="case-gestation">39+2周</span>
+                        </div>
+                        <div class="case-info-item">
+                            <span class="case-info-label">入院时间：</span>
+                            <span class="case-info-value" id="case-admit-time">2026-03-14 10:00</span>
+                        </div>
+                        <div class="case-info-item">
+                            <span class="case-info-label">记录时间：</span>
+                            <span class="case-info-value" id="case-record-time">2026-03-14 14:30</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="case-section">
+                    <span class="case-section-title">产程数据</span>
+                    <div class="case-data-table">
+                        <div class="table-row table-header">
+                            <span class="table-cell">时间</span>
+                            <span class="table-cell">宫缩压力(mmHg)</span>
+                            <span class="table-cell">胎心率(bpm)</span>
+                            <span class="table-cell">宫口(cm)</span>
+                            <span class="table-cell">状态</span>
+                        </div>
+                        <div class="table-row">
+                            <span class="table-cell">10:00</span>
+                            <span class="table-cell">30</span>
+                            <span class="table-cell">135</span>
+                            <span class="table-cell">2</span>
+                            <span class="table-cell">正常</span>
+                        </div>
+                        <div class="table-row">
+                            <span class="table-cell">12:00</span>
+                            <span class="table-cell">45</span>
+                            <span class="table-cell">138</span>
+                            <span class="table-cell">3</span>
+                            <span class="table-cell">正常</span>
+                        </div>
+                        <div class="table-row">
+                            <span class="table-cell">14:00</span>
+                            <span class="table-cell">65</span>
+                            <span class="table-cell">142</span>
+                            <span class="table-cell">5</span>
+                            <span class="table-cell">正常</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="case-section">
+                    <span class="case-section-title">产程总结</span>
+                    <div class="case-summary">
+                        <span class="case-summary-text">产妇产程进展顺利，宫缩良好，胎心正常，建议继续观察。</span>
+                    </div>
+                </div>
+                
+                <div class="case-footer">
+                    <div class="case-sign">
+                        <span class="sign-label">医师签名：</span>
+                        <span class="sign-line">____________</span>
+                    </div>
+                    <div class="case-sign">
+                        <span class="sign-label">护士签名：</span>
+                        <span class="sign-line">____________</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closeCasePreview()">关闭</button>
+                <button class="modal-btn" onclick="exportCasePDF()">导出PDF</button>
+                <button class="modal-btn primary" onclick="printCase()">打印</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="help-modal" onclick="closeHelpModal()">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 800px;">
+            <div class="modal-header">
+                <span class="modal-title">📚 技术文档与帮助</span>
+                <span class="modal-close" onclick="closeHelpModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <span class="detail-title">快速入门</span>
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <span class="item-number">1.</span>
+                            <span class="item-text"><strong>设备连接</strong>：进入"设备与引导"页面，点击"扫描蓝牙设备"，选择您的设备后点击"连接"</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">2.</span>
+                            <span class="item-text"><strong>产妇监测</strong>：在首页点击产妇卡片，进入实时监测页面查看详细数据</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">3.</span>
+                            <span class="item-text"><strong>AI指引</strong>：系统会根据产妇状态自动推荐引导模式和医护操作建议</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">4.</span>
+                            <span class="item-text"><strong>语音播放</strong>：在"设备与引导"页面选择语音库中的语音点击播放</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-title">常见问题</span>
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <span class="item-number">Q:</span>
+                            <span class="item-text">设备连接失败怎么办？</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">A:</span>
+                            <span class="item-text">请确保设备已开启蓝牙，且在有效范围内。如仍有问题，请尝试重启设备后重新连接</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">Q:</span>
+                            <span class="item-text">数据显示异常如何处理？</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">A:</span>
+                            <span class="item-text">点击页面的"刷新数据"按钮，如仍异常请检查设备连接状态</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-text warm">💡 提示：如有任何技术问题，请联系技术支持热线或通过邮箱获取帮助</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeHelpModal()">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="about-modal" onclick="closeAboutModal()">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 800px;">
+            <div class="modal-header">
+                <span class="modal-title">ℹ️ 关于我们/知识产权</span>
+                <span class="modal-close" onclick="closeAboutModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="about-card" style="background: linear-gradient(135deg, #ecf5ff 0%, #e6f7ff 100%); padding: 24px; border-radius: 12px; border-left: 4px solid #1e88e5;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <span style="font-size: 28px;">🏥</span>
+                            <span style="font-size: 18px; font-weight: 600; color: #1e88e5;">关于我们</span>
+                        </div>
+                        <p style="font-size: 14px; line-height: 1.8; color: #606266; margin: 0;">
+                            <strong>破壳守护助手</strong>是一款专业的产程监护与引导系统，致力于为产妇和医护人员提供智能化、人性化的分娩支持服务。
+                        </p>
+                        <p style="font-size: 14px; line-height: 1.8; color: #606266; margin: 12px 0 0 0;">
+                            我们的团队由产科专家、软件工程师和用户体验设计师组成，旨在通过技术创新改善分娩体验，保障母婴安全。
+                        </p>
+                    </div>
+                    
+                    <div class="about-card" style="background: linear-gradient(135deg, #fdf6ec 0%, #fff7e6 100%); padding: 24px; border-radius: 12px; border-left: 4px solid #e6a23c;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <span style="font-size: 28px;">🛡️</span>
+                            <span style="font-size: 18px; font-weight: 600; color: #e6a23c;">知识产权</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <span style="color: #e6a23c; font-weight: 600;">©</span>
+                                <span style="font-size: 14px; color: #606266; line-height: 1.6;"><strong>版权所有</strong>：本系统及相关文档、软件代码受《中华人民共和国著作权法》保护</span>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <span style="color: #e6a23c; font-weight: 600;">™</span>
+                                <span style="font-size: 14px; color: #606266; line-height: 1.6;"><strong>商标声明</strong>："破壳守护"、"破壳智航"为注册商标，未经授权不得使用</span>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <span style="color: #e6a23c; font-weight: 600;">📋</span>
+                                <span style="font-size: 14px; color: #606266; line-height: 1.6;"><strong>专利保护</strong>：本系统的核心技术已申请多项发明专利</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 24px; background: linear-gradient(135deg, #f0f9eb 0%, #f5fff5 100%); padding: 24px; border-radius: 12px; border-left: 4px solid #67c23c;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <span style="font-size: 28px;">📞</span>
+                        <span style="font-size: 18px; font-weight: 600; color: #67c23c;">联系我们</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <div style="font-size: 13px; color: #909399; margin-bottom: 4px;">版本信息</div>
+                            <div style="font-size: 15px; font-weight: 500; color: #303133;">v1.0.0</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 13px; color: #909399; margin-bottom: 4px;">更新日期</div>
+                            <div style="font-size: 15px; font-weight: 500; color: #303133;"><span id="updateDate">2024-01-01 00:00:00</span></div>
+                        </div>
+                        <div>
+                            <div style="font-size: 13px; color: #909399; margin-bottom: 4px;">联系邮箱</div>
+                            <div style="font-size: 15px; font-weight: 500; color: #303133;">15713651983@163.com</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 13px; color: #909399; margin-bottom: 4px;">客服热线</div>
+                            <div style="font-size: 15px; font-weight: 500; color: #303133;">15713651983/17335387598</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <div style="font-size: 13px; color: #909399; margin-bottom: 4px;">联系地址</div>
+                        <div style="font-size: 15px; font-weight: 500; color: #303133;">河南护理职业学院破壳守护团队</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeAboutModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="settings-modal" onclick="closeSettingsModal()">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 700px;">
+            <div class="modal-header">
+                <span class="modal-title">⚙️ 账号与隐私设置</span>
+                <span class="modal-close" onclick="closeSettingsModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <span class="detail-title">账号信息</span>
+                    <div class="detail-list" style="gap: 16px;">
+                        <div class="detail-item">
+                            <span class="item-number">👤</span>
+                            <div class="item-text">
+                                <strong>用户名</strong>：张医生
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">📧</span>
+                            <div class="item-text">
+                                <strong>邮箱</strong>：doctor.zhang@hospital.com<br>
+                                <small style="color: #67c23a;">✓ 已验证</small>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">🏥</span>
+                            <div class="item-text">
+                                <strong>所属医院</strong>：河南护理职业学院附属医院<br>
+                                <small style="color: #909399;">产科 · 主治医师</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-title">隐私设置</span>
+                    <div class="detail-list" style="gap: 16px;">
+                        <div class="detail-item">
+                            <span class="item-number">🔒</span>
+                            <div class="item-text">
+                                <strong>数据加密</strong><br>
+                                <small style="color: #67c23a;">✓ 已启用端到端加密</small>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">📊</span>
+                            <div class="item-text">
+                                <strong>数据收集</strong><br>
+                                <small style="color: #909399;">仅收集必要的医疗数据用于监护</small>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">🚫</span>
+                            <div class="item-text">
+                                <strong>数据分享</strong><br>
+                                <small style="color: #909399;">不会向第三方分享您的数据</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-title">安全设置</span>
+                    <div class="detail-list" style="gap: 16px;">
+                        <div class="detail-item">
+                            <span class="item-number">🔐</span>
+                            <div class="item-text">
+                                <strong>修改密码</strong><br>
+                                <small style="color: #909399;">如需修改，请联系管理员</small>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-number">📱</span>
+                            <div class="item-text">
+                                <strong>登录设备管理</strong><br>
+                                <small style="color: #909399;">当前设备：桌面浏览器</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <span class="detail-text warm">
+                        💡 您的隐私对我们至关重要。我们严格遵守《个人信息保护法》等相关法律法规，全力保障您的数据安全。
+                    </span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeSettingsModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentNav = 'dashboard';
+        let currentVoiceCategory = 'all';
+        let showAllDevices = true;
+        let playingVoiceIndex = -1;
+        let selectedDeviceId = null;
+        let isScanning = false;
+        let connectedDevice = null;
+        let bluetoothServer = null;
+        let dataCharacteristic = null;
+        let dataUpdateInterval = null;
+        let globalDataUpdateInterval = null;
+        
+        const patientData = {
+            '1': {
+                name: '李XX',
+                age: '28岁',
+                hospitalId: 'P001',
+                gestation: '39+2周',
+                admitTime: '2026-03-14 10:00'
+            },
+            '2': {
+                name: '王XX',
+                age: '32岁',
+                hospitalId: 'P002',
+                gestation: '38+5周',
+                admitTime: '2026-03-13 08:30'
+            },
+            '3': {
+                name: '张XX',
+                age: '26岁',
+                hospitalId: 'P003',
+                gestation: '40+1周',
+                admitTime: '2026-03-12 16:45'
+            }
+        };
+        
+        let appState = {
+            patients: {
+                '1': {
+                    contraction: 65,
+                    heartRate: 142,
+                    coordination: 68,
+                    fatigue: 45,
+                    pain: 6,
+                    bleeding: 80,
+                    cervicalDilation: 5,
+                    fetalDescent: 60,
+                    stage: '活跃期',
+                    monitoringTime: '2小时30分'
+                },
+                '2': {
+                    contraction: 78,
+                    heartRate: 135,
+                    coordination: 82,
+                    fatigue: 72,
+                    pain: 8,
+                    bleeding: 120,
+                    cervicalDilation: 9,
+                    fetalDescent: 85,
+                    stage: '第二产程',
+                    monitoringTime: '4小时15分'
+                },
+                '3': {
+                    contraction: 25,
+                    heartRate: 148,
+                    coordination: 35,
+                    fatigue: 22,
+                    pain: 3,
+                    bleeding: 30,
+                    cervicalDilation: 2,
+                    fetalDescent: 30,
+                    stage: '潜伏期',
+                    monitoringTime: '1小时10分'
+                }
+            },
+            currentPatientId: '1'
+        };
+
+        function formatBeijingTime(date) {
+            const beijingOffset = 8 * 60;
+            const localOffset = date.getTimezoneOffset();
+            const beijingTime = new Date(date.getTime() + (beijingOffset - localOffset) * 60 * 1000);
+            
+            const year = beijingTime.getUTCFullYear();
+            const month = String(beijingTime.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(beijingTime.getUTCDate()).padStart(2, '0');
+            const hours = String(beijingTime.getUTCHours()).padStart(2, '0');
+            const minutes = String(beijingTime.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(beijingTime.getUTCSeconds()).padStart(2, '0');
+            
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = formatBeijingTime(now);
+            document.getElementById('currentTime').textContent = timeStr;
+        }
+
+        function getCurrentBeijingTime() {
+            return formatBeijingTime(new Date());
+        }
+
+        function updatePatientDataRandomly() {
+            for (let id in appState.patients) {
+                const patient = appState.patients[id];
+                patient.contraction = Math.floor(Math.random() * 70 + 20);
+                patient.heartRate = Math.floor(Math.random() * 50 + 110);
+                patient.coordination = Math.floor(Math.random() * 60 + 30);
+                patient.fatigue = Math.floor(Math.random() * 80 + 10);
+                patient.pain = Math.floor(Math.random() * 10 + 1);
+                patient.bleeding = Math.floor(Math.random() * 150 + 20);
+            }
+        }
+
+        function updateAllPagesData() {
+            updateDashboardPage();
+            updateMonitorPage();
+            updateGuidePage();
+        }
+
+        function updateDashboardPage() {
+            const deviceStatusItems = document.querySelectorAll('.device-status-item');
+            if (deviceStatusItems.length >= 2) {
+                const patient1 = appState.patients['1'];
+                const patient2 = appState.patients['2'];
+                
+                const miniData1 = deviceStatusItems[0].querySelectorAll('.mini-data-item');
+                if (miniData1.length >= 2) {
+                    miniData1[0].textContent = `宫缩: ${patient1.contraction} mmHg`;
+                    miniData1[1].textContent = `胎心: ${patient1.heartRate} bpm`;
+                }
+                
+                const miniData2 = deviceStatusItems[1].querySelectorAll('.mini-data-item');
+                if (miniData2.length >= 2) {
+                    miniData2[0].textContent = `宫缩: ${patient2.contraction} mmHg`;
+                    miniData2[1].textContent = `胎心: ${patient2.heartRate} bpm`;
+                }
+            }
+        }
+
+        function updateMonitorPage() {
+            const patient = appState.patients[appState.currentPatientId];
+            
+            const dataCards = document.querySelectorAll('#page-monitor .data-card');
+            if (dataCards.length >= 6) {
+                const contractionValue = dataCards[0].querySelector('.data-value');
+                const contractionBar = dataCards[0].querySelector('.bar-fill');
+                if (contractionValue) contractionValue.textContent = patient.contraction + ' mmHg';
+                if (contractionBar) contractionBar.style.width = patient.contraction + '%';
+                
+                const heartValue = dataCards[1].querySelector('.data-value');
+                const heartStatus = dataCards[1].querySelector('.data-status');
+                if (heartValue) heartValue.textContent = patient.heartRate + ' bpm';
+                if (heartStatus) {
+                    if (patient.heartRate >= 110 && patient.heartRate <= 160) {
+                        heartStatus.textContent = '正常';
+                        heartStatus.className = 'data-status fetal-heart-normal';
+                    } else {
+                        heartStatus.textContent = '异常';
+                        heartStatus.className = 'data-status fetal-heart-abnormal';
+                    }
+                }
+                
+                const coordinationValue = dataCards[2].querySelector('.data-value');
+                const coordinationBar = dataCards[2].querySelector('.bar-fill');
+                if (coordinationValue) coordinationValue.textContent = patient.coordination + '%';
+                if (coordinationBar) coordinationBar.style.width = patient.coordination + '%';
+                
+                const fatigueValue = dataCards[3].querySelector('.data-value');
+                const fatigueStatus = dataCards[3].querySelector('.data-status');
+                if (fatigueValue) fatigueValue.textContent = patient.fatigue + '%';
+                if (fatigueStatus) {
+                    if (patient.fatigue < 40) {
+                        fatigueStatus.textContent = '正常';
+                        fatigueStatus.className = 'data-status fatigue-low';
+                    } else if (patient.fatigue < 70) {
+                        fatigueStatus.textContent = '中等';
+                        fatigueStatus.className = 'data-status fatigue-medium';
+                    } else {
+                        fatigueStatus.textContent = '较高';
+                        fatigueStatus.className = 'data-status fatigue-high';
+                    }
+                }
+                
+                const painValue = dataCards[4].querySelector('.data-value');
+                const painDots = dataCards[4].querySelectorAll('.pain-dot');
+                if (painValue) painValue.textContent = patient.pain + '/10';
+                painDots.forEach((dot, index) => {
+                    if (index < patient.pain) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+                
+                const bleedingValue = dataCards[5].querySelector('.data-value');
+                const bleedingStatus = dataCards[5].querySelector('.data-status');
+                if (bleedingValue) bleedingValue.textContent = patient.bleeding + ' ml';
+                if (bleedingStatus) {
+                    if (patient.bleeding < 100) {
+                        bleedingStatus.textContent = '正常';
+                        bleedingStatus.className = 'data-status bleeding-normal';
+                    } else {
+                        bleedingStatus.textContent = '注意';
+                        bleedingStatus.className = 'data-status bleeding-warning';
+                    }
+                }
+            }
+            
+            const progressItems = document.querySelectorAll('#page-monitor .progress-item');
+            if (progressItems.length >= 2) {
+                const dilationValue = progressItems[0].querySelector('.progress-value');
+                const dilationFill = progressItems[0].querySelector('.progress-fill');
+                if (dilationValue) dilationValue.textContent = patient.cervicalDilation + ' cm';
+                if (dilationFill) dilationFill.style.width = (patient.cervicalDilation * 10) + '%';
+                
+                const descentValue = progressItems[1].querySelector('.progress-value');
+                const descentFill = progressItems[1].querySelector('.progress-fill');
+                if (descentValue) descentValue.textContent = Math.floor(patient.fetalDescent / 10 - 3) + ' 位';
+                if (descentFill) descentFill.style.width = patient.fetalDescent + '%';
+            }
+        }
+
+        function updateGuidePage() {
+            const contractionEl = document.getElementById('bluetooth-contraction');
+            const heartEl = document.getElementById('bluetooth-heart');
+            const emgEl = document.getElementById('bluetooth-emg');
+            
+            const patient = appState.patients['1'];
+            
+            if (contractionEl) {
+                contractionEl.textContent = patient.contraction + ' mmHg';
+            }
+            if (heartEl) {
+                heartEl.textContent = patient.heartRate + ' bpm';
+            }
+            if (emgEl) {
+                emgEl.textContent = patient.coordination;
+            }
+        }
+
+        function switchNav(nav) {
+            currentNav = nav;
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page-' + nav).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            
+            updateAllPagesData();
+        }
+
+        function goToMonitor(id) {
+            appState.currentPatientId = String(id);
+            switchNav('monitor');
+            
+            const patient = patientData[id];
+            const monitorPage = document.getElementById('page-monitor');
+            const patientNameEl = monitorPage.querySelector('.patient-name');
+            const patientBedEl = monitorPage.querySelector('.patient-bed');
+            const stageBadge = monitorPage.querySelector('.stage-badge');
+            
+            if (patientNameEl) patientNameEl.textContent = patient.name;
+            if (patientBedEl) patientBedEl.textContent = '床位: 10' + id;
+            if (stageBadge) stageBadge.textContent = appState.patients[id].stage;
+        }
+
+        function refreshData() {
+            updatePatientDataRandomly();
+            updateAllPagesData();
+            updateTime();
+            showRefreshNotification();
+        }
+
+        function showRefreshNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #67c23a 0%, #52c41a 100%);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
+                z-index: 9999;
+                animation: slideDown 0.3s ease;
+            `;
+            notification.innerHTML = '✅ 数据已实时更新';
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideDown {
+                    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+                    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        function triggerAlert() {
+            alert('触发预警');
+        }
+
+        function toggleShowAllDevices() {
+            showAllDevices = !showAllDevices;
+            const list = document.getElementById('device-status-list');
+            const toggle = document.querySelector('.toggle-devices');
+            if (showAllDevices) {
+                list.style.display = 'flex';
+                toggle.textContent = '收起';
+            } else {
+                list.style.display = 'none';
+                toggle.textContent = '展开';
+            }
+        }
+
+        function selectVoiceCategory(category) {
+            currentVoiceCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function playVoice(index) {
+            const voiceLibrary = [
+                {
+                    title: '深呼吸引导',
+                    content: '亲爱的，现在让我们一起来做深呼吸。慢慢地，用鼻子吸气，感受空气充满你的肺部。一、二、三、四。很好。现在，慢慢地用嘴巴呼气，把所有的紧张都呼出去。一、二、三、四、五、六。你做得非常好。让我们再来一次。吸气，感受宁静和力量进入你的身体。呼气，释放所有的疲惫和不安。每一次呼吸，你都变得更加放松，更加平静。相信自己，你做得非常棒。'
+                },
+                {
+                    title: '加油，你可以的',
+                    content: '亲爱的，我想告诉你，你真的非常了不起。从怀孕到现在，你已经经历了那么多，每一步都走得那么坚强。现在，你正在迎接人生中最美好的时刻。我知道有时候会感到疲惫，有时候会感到疼痛，但请记住，你并不孤单。你的宝宝正在和你一起努力，你的家人在外面为你加油。每一次宫缩，都是宝宝在向你靠近。你是最棒的妈妈，你一定可以的！'
+                },
+                {
+                    title: '渐进式肌肉放松',
+                    content: '现在，让我们一起来放松身体的每一个部位。首先，闭上眼睛，把注意力集中在你的额头上。感受那里的紧张，然后慢慢地让它舒展开来。很好。现在放松你的眉毛、你的眼睑。让脸颊的肌肉也松弛下来。松开紧咬的牙关，让舌头自然地放在口腔里。很好。现在放松你的肩膀，让它们自然下垂。感受你的手臂、你的手掌、你的手指都在慢慢放松。放松你的胸部、你的腹部。每一次呼气，都让身体更加松弛。放松你的大腿、你的小腿、你的脚踝、你的脚趾。整个身体都变得轻盈、放松。你做得非常好。'
+                },
+                {
+                    title: '宫缩用力指导',
+                    content: '当宫缩来临时，这是你帮助宝宝来到这个世界的重要时刻。首先，深吸一口气，屏住呼吸。然后，像排便一样向下用力。用力的时候，下巴贴近胸口，双手拉住扶手。保持用力，数一到十。然后快速呼气，再深吸一口气，继续用力。每次宫缩可以用力三次。用力的时候不要叫喊，把所有的力量都用在向下推上。你做得非常好！宝宝正在一点点地靠近你。休息的时候，放松身体，为下一次用力积蓄力量。'
+                },
+                {
+                    title: '拉玛泽呼吸法',
+                    content: '现在让我们来练习拉玛泽呼吸法。这是一种可以帮助你缓解疼痛的专业呼吸方法。首先，廓清式呼吸。深深地吸气，慢慢地呼气，放松全身。很好。现在我们来练习胸式呼吸。把双手放在胸前，用鼻子慢慢吸气，感受胸部微微隆起。然后用嘴巴像吹蜡烛一样慢慢呼气。吸气二、三、四，呼气二、三、四。保持这个节奏，不要急。当宫缩变得更强烈时，我们可以用浅而快的呼吸。轻轻地、快速地呼吸，像小狗一样。嘻、嘻、嘻、呼。你做得非常好。记住，呼吸可以帮助你度过每一次宫缩。'
+                },
+                {
+                    title: '想象放松',
+                    content: '现在，让我们一起去一个宁静美丽的地方。闭上眼睛，想象你正站在一片柔软的沙滩上。温暖的海风轻轻吹拂着你的脸庞，阳光温柔地洒在你的身上。你可以听到海浪轻轻拍打沙滩的声音，哗、哗、哗。那声音是那么平静，那么有节奏。你慢慢地向前走，脚下的沙子柔软而温暖。你看到远处有一把舒适的躺椅，你走过去，轻轻地躺下。阳光透过椰子树的叶子，在你身上洒下斑驳的光影。你感到无比的放松和安宁。在这里，没有疼痛，没有担忧，只有宁静和美好。你的宝宝也在和你一起享受这片宁静。你们都很安全，都很幸福。'
+                },
+                {
+                    title: '家人的支持',
+                    content: '亲爱的，我是你最爱的人。我想告诉你，你真的太勇敢了。看着你为了我们的宝宝付出这么多，我既心疼又骄傲。我知道现在很辛苦，但请相信，这一切都是值得的。我们的宝宝很快就会来到我们身边，我们的小家庭就要完整了。我在外面等你，每时每刻都在为你加油。你是最棒的妻子，也会是最棒的妈妈。我爱你，我们全家都爱你。加油，亲爱的！'
+                },
+                {
+                    title: '第二产程指导',
+                    content: '亲爱的，现在你已经进入第二产程了，宝宝很快就要和你见面了！这是一个非常激动人心的时刻。当宫缩来临时，按照我们之前练习的方法用力。深吸气，屏住，向下用力。很好！你做得非常棒！在宫缩间隙，抓紧时间休息，喝点水，恢复体力。助产士会指导你什么时候用力，什么时候放松。相信自己的身体，它知道该怎么做。每一次用力，宝宝都在向你靠近。很快，你就能抱到你的宝贝了。坚持住，你是最伟大的妈妈！'
+                },
+                {
+                    title: '疼痛缓解技巧',
+                    content: '亲爱的，现在让我来教你一些缓解疼痛的方法。首先是按摩法：你可以让陪伴的人轻轻按摩你的腰背部，用掌根从上往下推，力度适中，这可以有效缓解腰酸背痛。其次是热敷法：用温热的毛巾敷在腰腹部，温度不要太高，温热舒适就好。第三是变换体位：尝试不同的姿势，比如侧卧、半坐、跪姿等，找到最舒服的姿势。第四是分散注意力：想象美好的事物，或者听一些轻柔的音乐。记住，疼痛是暂时的，宝宝很快就会来到你身边。你做得非常好！'
+                },
+                {
+                    title: '第一产程指导',
+                    content: '亲爱的，第一产程是宫口扩张的过程，分为潜伏期和活跃期。在潜伏期，宫缩可能不太规律，疼痛也比较轻微。这时候你可以多走动，吃一些容易消化的食物，保存体力。可以看看书、听听音乐，转移注意力。进入活跃期后，宫缩会变得更强烈、更频繁。这时候要专注于呼吸，用我们学过的呼吸方法来应对每一次宫缩。记住，每一次宫缩都在帮助宝宝向前移动。你做得非常好，继续加油！'
+                },
+                {
+                    title: '相信自己',
+                    content: '亲爱的，我想让你知道，你的身体是为分娩而设计的。千百万年来，女性的身体一直在完成这个神圣的使命。你的骨盆、你的子宫、你的每一个细胞，都在为这一刻做准备。相信你的身体，它知道该怎么做。相信你的宝宝，他也在努力和你配合。你们是一个团队，你们一定可以成功。每一次宫缩，都是你们在共同努力。你比你想象的更强大，你一定可以的！'
+                },
+                {
+                    title: '分娩球运动',
+                    content: '亲爱的，分娩球是一个非常好的工具，可以帮助你缓解不适。首先，坐在分娩球上，双脚分开与肩同宽，保持平衡。然后，轻轻地上下弹动，或者左右摇摆骨盆。这种运动可以帮助宝宝更好地下降，也可以缓解腰背部的压力。你也可以趴在分娩球上，让球支撑你的上半身，这样可以减轻腰部的负担。记住，动作要轻柔，幅度不要太大。如果有任何不适，请立即停止。你做得非常好！'
+                },
+                {
+                    title: '宫缩间隙休息',
+                    content: '亲爱的，现在宫缩暂时停止了，这是你休息的好时机。闭上眼睛，让全身的肌肉都放松下来。调整一个最舒服的姿势，可以是侧卧或者半坐。喝几口水，补充水分。如果饿了，可以吃一点能量棒或者巧克力。深呼吸几次，让心率慢慢平静下来。不要担心下一次宫缩，专注于当下的休息。你的身体正在积蓄力量，为宝宝到来做准备。好好休息，你做得非常棒！'
+                },
+                {
+                    title: '正念冥想',
+                    content: '亲爱的，现在让我们来做一次正念冥想。找一个舒服的姿势，轻轻闭上眼睛。把注意力集中在你的呼吸上。感受空气进入鼻腔的感觉，感受胸部的起伏。不要试图改变什么，只是观察。如果有念头出现，不要评判它们，只是让它们像云朵一样飘过。现在，把注意力转移到你的身体上。感受宝宝在你肚子里的存在。感受他的心跳，他的活动。你们是相连的，你们一起努力。保持这种觉察，保持平静。你做得非常好。'
+                },
+                {
+                    title: '第三产程指导',
+                    content: '亲爱的，恭喜你！宝宝已经出生了！现在进入第三产程，胎盘即将娩出。你会再次感到轻微的宫缩，这是正常的。助产士会指导你轻轻用力。不要紧张，这个过程比刚才轻松很多。胎盘娩出后，医护人员会为你检查产道，处理伤口。这时候你可以把宝宝抱在怀里，进行皮肤接触。这是你们最亲密的时刻。医护人员会密切观察你的出血量和子宫收缩情况。你做得非常棒，你是最伟大的妈妈！'
+                },
+                {
+                    title: '母乳喂养准备',
+                    content: '亲爱的，现在宝宝已经在你怀里了。让我们来开始第一次母乳喂养。把宝宝放在你的胸口，让他感受你的温度。宝宝的皮肤和你接触，这叫做袋鼠式护理，对宝宝非常好。当宝宝开始寻找乳头时，轻轻引导他。让宝宝的嘴巴含住大部分乳晕，不只是乳头。第一次哺乳可能需要一些时间，不要着急。初乳是最珍贵的礼物，它含有丰富的营养和抗体。宝宝吸吮得越多，你的奶水就会越多。你做得非常好！'
+                }
+            ];
+            
+            const voiceItems = document.querySelectorAll('.voice-item-premium');
+            
+            if (playingVoiceIndex === index) {
+                playingVoiceIndex = -1;
+                stopDesktopVoice();
+                return;
+            }
+            
+            playingVoiceIndex = index;
+            
+            voiceItems.forEach((item, i) => {
+                item.classList.remove('playing');
+                if (i === index) {
+                    item.classList.add('playing');
+                    item.querySelector('.voice-icon').textContent = '🔊';
+                }
+            });
+            
+            if (voiceLibrary[index]) {
+                speakDesktopText(voiceLibrary[index].content, {
+                    onEnd: () => {
+                        playingVoiceIndex = -1;
+                        voiceItems.forEach(item => {
+                            item.classList.remove('playing');
+                        });
+                    }
+                });
+            }
+        }
+        
+        let desktopSpeechSynthesis = window.speechSynthesis;
+        let desktopChineseVoice = null;
+        let desktopIsSpeaking = false;
+        
+        function initDesktopSpeech() {
+            if (!desktopSpeechSynthesis) {
+                console.warn('浏览器不支持语音合成');
+                return false;
+            }
+            
+            function setChineseVoice() {
+                const voices = desktopSpeechSynthesis.getVoices();
+                desktopChineseVoice = voices.find(voice => 
+                    voice.lang.includes('zh') || 
+                    voice.lang.includes('cmn') ||
+                    voice.name.toLowerCase().includes('chinese') ||
+                    voice.name.includes('中文')
+                );
+                console.log('桌面端已选择语音:', desktopChineseVoice ? desktopChineseVoice.name : '默认');
+            }
+            
+            if (desktopSpeechSynthesis.getVoices().length > 0) {
+                setChineseVoice();
+            } else {
+                desktopSpeechSynthesis.onvoiceschanged = setChineseVoice;
+            }
+            
+            return true;
+        }
+        
+        function speakDesktopText(text, options = {}) {
+            if (!desktopSpeechSynthesis) {
+                alert('浏览器不支持语音合成');
+                return;
+            }
+            
+            desktopSpeechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.85;
+            utterance.pitch = 1.1;
+            utterance.volume = 1.0;
+            
+            if (desktopChineseVoice) {
+                utterance.voice = desktopChineseVoice;
+            }
+            
+            utterance.onstart = () => {
+                desktopIsSpeaking = true;
+                console.log('桌面端语音开始播放');
+            };
+            
+            utterance.onend = () => {
+                desktopIsSpeaking = false;
+                console.log('桌面端语音播放结束');
+                if (options.onEnd && typeof options.onEnd === 'function') {
+                    options.onEnd();
+                }
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('桌面端语音合成错误:', event.error);
+                desktopIsSpeaking = false;
+            };
+            
+            setTimeout(() => {
+                desktopSpeechSynthesis.speak(utterance);
+            }, 100);
+        }
+        
+        function stopDesktopVoice() {
+            if (desktopSpeechSynthesis) {
+                desktopSpeechSynthesis.cancel();
+                desktopIsSpeaking = false;
+            }
+        }
+
+        function viewReport(id) {
+            alert('查看报告: ' + id);
+        }
+
+        function viewCase(id) {
+            alert('查看病例: ' + id);
+        }
+
+        function showDetailModal() {
+            document.getElementById('detail-modal').classList.add('show');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('show');
+        }
+
+        function showCasePreview(patientId) {
+            if (patientId && patientData[patientId]) {
+                const data = patientData[patientId];
+                document.getElementById('case-name').textContent = data.name;
+                document.getElementById('case-age').textContent = data.age;
+                document.getElementById('case-hospital-id').textContent = data.hospitalId;
+                document.getElementById('case-gestation').textContent = data.gestation;
+                document.getElementById('case-admit-time').textContent = data.admitTime;
+            }
+            document.getElementById('case-record-time').textContent = getCurrentBeijingTime();
+            document.getElementById('case-modal').classList.add('show');
+        }
+
+        function closeCasePreview() {
+            document.getElementById('case-modal').classList.remove('show');
+        }
+
+        function exportCasePDF() {
+            alert('导出PDF');
+        }
+
+        function printCase() {
+            alert('打印病例');
+        }
+
+        async function startBluetoothScan() {
+            const btn = event.target;
+            
+            if (!navigator.bluetooth) {
+                alert('您的浏览器不支持Web Bluetooth API，请使用Chrome浏览器或启用蓝牙支持的浏览器');
+                return;
+            }
+            
+            try {
+                btn.classList.add('scanning');
+                btn.textContent = '扫描中...';
+                
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['battery_service', 'device_information', 'heart_rate', 0x180D, 0x180F]
+                });
+                
+                btn.classList.remove('scanning');
+                btn.textContent = '扫描蓝牙设备';
+                
+                const deviceList = document.getElementById('found-devices-list');
+                deviceList.innerHTML = '';
+                
+                const deviceItem = document.createElement('div');
+                deviceItem.className = 'device-item selected';
+                deviceItem.style.borderRadius = '12px';
+                deviceItem.onclick = function() { selectBluetoothDevice(device); };
+                deviceItem.innerHTML = `
+                    <div class="device-item-info">
+                        <span class="device-item-name" style="font-weight: 600;">${device.name || '未知设备'}</span>
+                        <span class="device-item-id">设备ID: ${device.id}</span>
+                        <span class="device-item-rssi">状态: 可连接</span>
+                    </div>
+                    <span class="device-item-check">✓</span>
+                `;
+                
+                deviceList.appendChild(deviceItem);
+                
+                document.getElementById('found-devices-section').style.display = 'block';
+                document.getElementById('connect-btn-container').style.display = 'block';
+                document.getElementById('tip-text-container').style.display = 'none';
+                
+                connectedDevice = device;
+                selectedDeviceId = device.id;
+                
+            } catch (error) {
+                btn.classList.remove('scanning');
+                btn.textContent = '扫描蓝牙设备';
+                console.error('蓝牙扫描错误:', error);
+                if (error.name !== 'NotFoundError') {
+                    alert('蓝牙扫描失败: ' + error.message);
+                }
+            }
+        }
+
+        function selectBluetoothDevice(device) {
+            document.querySelectorAll('.device-list .device-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            connectedDevice = device;
+        }
+
+        async function connectSelectedDevice() {
+            if (!connectedDevice) {
+                alert('请先选择一个设备');
+                return;
+            }
+            
+            try {
+                alert('正在连接设备: ' + (connectedDevice.name || '未知设备'));
+                
+                bluetoothServer = await connectedDevice.gatt.connect();
+                
+                const service = await bluetoothServer.getPrimaryService('battery_service');
+                const batteryChar = await service.getCharacteristic('battery_level');
+                const batteryLevel = await batteryChar.readValue();
+                const battery = batteryLevel.getUint8(0);
+                
+                try {
+                    const infoService = await bluetoothServer.getPrimaryService('device_information');
+                    const modelChar = await infoService.getCharacteristic('model_number_string');
+                    const modelValue = await modelChar.readValue();
+                    const decoder = new TextDecoder('utf-8');
+                    const model = decoder.decode(modelValue);
+                } catch (e) {
+                    console.log('设备信息服务不可用');
+                }
+                
+                updateConnectedDeviceUI(connectedDevice.name || '医疗设备', connectedDevice.id, battery);
+                startDataSimulation();
+                
+                alert('设备连接成功！');
+                
+            } catch (error) {
+                console.error('连接失败:', error);
+                alert('设备连接失败: ' + error.message);
+            }
+        }
+
+        function updateConnectedDeviceUI(name, id, battery) {
+            const devicesSection = document.querySelector('.connected-devices-section');
+            const listTitle = devicesSection.querySelector('.list-title');
+            listTitle.textContent = '已连接设备 (1)：';
+            
+            const deviceList = devicesSection.querySelector('.connected-device-list');
+            deviceList.innerHTML = `
+                <div class="connected-device-card-premium">
+                    <div class="device-header" style="margin-bottom: 16px;">
+                        <div class="device-info">
+                            <div class="device-name" style="font-weight: 600; color: #1f2937;">${name}</div>
+                            <div class="device-id" style="font-size: 12px;">设备ID: ${id.substring(0, 20)}...</div>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot" style="background-color: #10b981;"></div>
+                            <span class="status-text" style="color: #059669; font-weight: 500;">已连接</span>
+                        </div>
+                    </div>
+                    
+                    <div class="data-grid-mini" style="margin-bottom: 16px;">
+                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                            <span class="data-label-mini" style="color: #1e40af;">宫缩</span>
+                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;" id="bluetooth-contraction">--</span>
+                        </div>
+                        <div class="data-item-mini" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-radius: 8px;">
+                            <span class="data-label-mini" style="color: #1e40af;">胎心</span>
+                            <span class="data-value-mini" style="color: #1d4ed8; font-weight: 700;" id="bluetooth-heart">--</span>
+                        </div>
+                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                            <span class="data-label-mini" style="color: #4b5563;">肌电</span>
+                            <span class="data-value-mini" style="color: #374151; font-weight: 700;" id="bluetooth-emg">--</span>
+                        </div>
+                        <div class="data-item-mini" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px;">
+                            <span class="data-label-mini" style="color: #4b5563;">电量</span>
+                            <span class="data-value-mini" style="color: #374151; font-weight: 700;">${battery}%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="device-actions">
+                        <button class="action-btn-small disconnect" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; border-radius: 8px;" onclick="disconnectDevice(event)">断开</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startDataSimulation() {
+            dataUpdateInterval = setInterval(() => {
+                const contractionEl = document.getElementById('bluetooth-contraction');
+                const heartEl = document.getElementById('bluetooth-heart');
+                const emgEl = document.getElementById('bluetooth-emg');
+                
+                if (contractionEl) {
+                    contractionEl.textContent = Math.floor(Math.random() * 60 + 40) + ' mmHg';
+                }
+                if (heartEl) {
+                    heartEl.textContent = Math.floor(Math.random() * 30 + 120) + ' bpm';
+                }
+                if (emgEl) {
+                    emgEl.textContent = Math.floor(Math.random() * 50 + 30);
+                }
+            }, 2000);
+        }
+
+        function disconnectDevice(event) {
+            event.stopPropagation();
+            
+            if (dataUpdateInterval) {
+                clearInterval(dataUpdateInterval);
+                dataUpdateInterval = null;
+            }
+            
+            if (bluetoothServer && bluetoothServer.connected) {
+                bluetoothServer.disconnect();
+            }
+            
+            connectedDevice = null;
+            bluetoothServer = null;
+            
+            const devicesSection = document.querySelector('.connected-devices-section');
+            const listTitle = devicesSection.querySelector('.list-title');
+            listTitle.textContent = '已连接设备 (0)：';
+            
+            const deviceList = devicesSection.querySelector('.connected-device-list');
+            deviceList.innerHTML = '';
+            
+            alert('设备已断开');
+        }
+
+        function disconnectStaticDevice(event, index) {
+            event.stopPropagation();
+            
+            const devicesSection = document.querySelector('.connected-devices-section');
+            const deviceList = devicesSection.querySelector('.connected-device-list');
+            const cards = deviceList.querySelectorAll('.connected-device-card-premium');
+            
+            if (cards.length > index) {
+                cards[index].remove();
+                
+                const remainingCount = cards.length - 1;
+                const listTitle = devicesSection.querySelector('.list-title');
+                listTitle.textContent = '已连接设备 (' + remainingCount + ')：';
+                
+                alert('设备已断开');
+            }
+        }
+
+        function generateRealTimeCase() {
+            const randomId = Math.floor(Math.random() * 3) + 1;
+            showCasePreview(String(randomId));
+        }
+
+        function showHelpModal() {
+            document.getElementById('help-modal').classList.add('show');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.remove('show');
+        }
+
+        function updateAboutDate() {
+            const timeStr = getCurrentBeijingTime();
+            const updateDateEl = document.getElementById('updateDate');
+            if (updateDateEl) {
+                updateDateEl.textContent = timeStr;
+            }
+        }
+
+        function showAboutModal() {
+            updateAboutDate();
+            document.getElementById('about-modal').classList.add('show');
+        }
+
+        function closeAboutModal() {
+            document.getElementById('about-modal').classList.remove('show');
+        }
+
+        function showSettingsModal() {
+            document.getElementById('settings-modal').classList.add('show');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('show');
+        }
+
+        function saveSettings() {
+            alert('设置已保存');
+            closeSettingsModal();
+        }
+
+        // ==================== 数据中心功能 ====================
+        let desktopTrendChart = null;
+        
+        const desktopPatientsData = {
+            'P001': {
+                id: 'P001', name: '张某某', age: 28, gestation: '39+4周',
+                hospitalId: '202501001', bed: '101', admitTime: '2025-01-15 08:30',
+                status: 'monitoring', stage: '活跃期', device: '设备A',
+                data: { contraction: 65, fetalHeart: 142, dilation: 6, maternalHeart: 88, spo2: 98, pain: 6 },
+                history: [
+                    { time: '08:30', contraction: 45, fetalHeart: 138, dilation: 2, note: '入院' },
+                    { time: '12:00', contraction: 58, fetalHeart: 142, dilation: 4, note: '活跃期' },
+                    { time: '14:00', contraction: 65, fetalHeart: 142, dilation: 6, note: '进展良好' }
+                ]
+            },
+            'P002': {
+                id: 'P002', name: '王某某', age: 31, gestation: '40+1周',
+                hospitalId: '202501002', bed: '102', admitTime: '2025-01-15 10:15',
+                status: 'monitoring', stage: '活跃期', device: '设备B',
+                data: { contraction: 72, fetalHeart: 148, dilation: 8, maternalHeart: 95, spo2: 97, pain: 8 },
+                history: [
+                    { time: '10:15', contraction: 40, fetalHeart: 135, dilation: 2, note: '入院' },
+                    { time: '14:00', contraction: 68, fetalHeart: 145, dilation: 7, note: '活跃期' },
+                    { time: '16:00', contraction: 72, fetalHeart: 148, dilation: 8, note: '即将进入第二产程' }
+                ]
+            },
+            'P003': {
+                id: 'P003', name: '李某某', age: 26, gestation: '38+6周',
+                hospitalId: '202501003', bed: '103', admitTime: '2025-01-15 06:45',
+                status: 'monitoring', stage: '潜伏期', device: '设备C',
+                data: { contraction: 48, fetalHeart: 135, dilation: 3, maternalHeart: 82, spo2: 99, pain: 4 },
+                history: [
+                    { time: '06:45', contraction: 35, fetalHeart: 130, dilation: 1, note: '入院' },
+                    { time: '12:00', contraction: 45, fetalHeart: 135, dilation: 3, note: '潜伏期' }
+                ]
+            },
+            'P004': {
+                id: 'P004', name: '赵某某', age: 29, gestation: '39+2周',
+                hospitalId: '202501004', bed: '104', admitTime: '2025-01-14 22:00',
+                status: 'complete', stage: '完成', device: '设备D',
+                data: { contraction: 0, fetalHeart: 0, dilation: 10, maternalHeart: 78, spo2: 98, pain: 0 },
+                history: [
+                    { time: '22:00', contraction: 50, fetalHeart: 140, dilation: 3, note: '入院' },
+                    { time: '05:30', contraction: 80, fetalHeart: 150, dilation: 10, note: '宫口开全' },
+                    { time: '06:15', contraction: 0, fetalHeart: 0, dilation: 10, note: '顺产一男婴' }
+                ]
+            },
+            'P005': {
+                id: 'P005', name: '孙某某', age: 33, gestation: '41+0周',
+                hospitalId: '202501005', bed: '105', admitTime: '2025-01-15 04:00',
+                status: 'alert', stage: '活跃期', device: '设备E',
+                data: { contraction: 85, fetalHeart: 165, dilation: 5, maternalHeart: 102, spo2: 95, pain: 9 },
+                history: [
+                    { time: '04:00', contraction: 45, fetalHeart: 140, dilation: 2, note: '入院' },
+                    { time: '12:00', contraction: 75, fetalHeart: 155, dilation: 5, note: '胎心偏高' },
+                    { time: '14:00', contraction: 85, fetalHeart: 165, dilation: 5, note: '⚠️胎心异常' }
+                ]
+            }
+        };
+
+        function initDesktopTrendChart() {
+            const ctx = document.getElementById('desktopTrendChart');
+            if (!ctx) return;
+            
+            desktopTrendChart = new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [
+                        {
+                            label: '入院人数',
+                            data: [0, 1, 2, 1, 1, 0],
+                            borderColor: '#1e88e5',
+                            backgroundColor: 'rgba(30, 136, 229, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '分娩人数',
+                            data: [0, 0, 0, 0, 1, 0],
+                            borderColor: '#67c23a',
+                            backgroundColor: 'rgba(103, 194, 58, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '监测中',
+                            data: [2, 3, 4, 5, 4, 4],
+                            borderColor: '#e6a23c',
+                            backgroundColor: 'rgba(230, 162, 60, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        function updateDesktopDataStats() {
+            const patients = Object.values(desktopPatientsData);
+            document.getElementById('desktop-total-patients').textContent = patients.length;
+            document.getElementById('desktop-monitoring').textContent = patients.filter(p => p.status === 'monitoring').length;
+            document.getElementById('desktop-births').textContent = patients.filter(p => p.status === 'complete').length;
+        }
+
+        function renderDesktopPatientList(patients = Object.values(desktopPatientsData)) {
+            const container = document.getElementById('desktop-patient-list');
+            if (!container) return;
+            
+            container.innerHTML = patients.map(p => {
+                const statusClass = p.status === 'monitoring' ? 'tag-success' : p.status === 'alert' ? 'tag-danger' : 'tag-info';
+                const statusText = p.status === 'monitoring' ? '监测中' : p.status === 'alert' ? '预警' : '已完成';
+                
+                return `
+                    <div class="report-item" onclick="showDesktopPatientDetail('${p.id}')" style="cursor: pointer;">
+                        <div class="report-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">${p.name.charAt(0)}</div>
+                                <div>
+                                    <span class="report-name">${p.name}</span>
+                                    <div style="font-size: 12px; color: #909399;">${p.bed}床 | ${p.gestation}</div>
+                                </div>
+                            </div>
+                            <span class="tag ${statusClass}">${statusText}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px;">
+                            <div style="text-align: center; padding: 8px; background: #f5f7fa; border-radius: 6px;">
+                                <div style="font-size: 11px; color: #909399;">宫缩</div>
+                                <div style="font-size: 15px; font-weight: 600;">${p.data.contraction} mmHg</div>
+                            </div>
+                            <div style="text-align: center; padding: 8px; background: #f5f7fa; border-radius: 6px;">
+                                <div style="font-size: 11px; color: #909399;">胎心</div>
+                                <div style="font-size: 15px; font-weight: 600; color: ${p.data.fetalHeart > 160 || p.data.fetalHeart < 110 ? '#f56c6c' : '#67c23a'};">${p.data.fetalHeart} bpm</div>
+                            </div>
+                            <div style="text-align: center; padding: 8px; background: #f5f7fa; border-radius: 6px;">
+                                <div style="font-size: 11px; color: #909399;">宫口</div>
+                                <div style="font-size: 15px; font-weight: 600;">${p.data.dilation} cm</div>
+                            </div>
+                            <div style="text-align: center; padding: 8px; background: #f5f7fa; border-radius: 6px;">
+                                <div style="font-size: 11px; color: #909399;">阶段</div>
+                                <div style="font-size: 14px; font-weight: 600;">${p.stage}</div>
+                            </div>
+                        </div>
+                        <div class="report-actions" style="margin-top: 12px;">
+                            <button class="action-btn view" onclick="event.stopPropagation(); showDesktopPatientDetail('${p.id}')">详情</button>
+                            <button class="action-btn pdf" onclick="event.stopPropagation(); exportSinglePDFDesktop('${p.id}')">产程报告</button>
+                            <button class="action-btn pdf" style="background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);" onclick="event.stopPropagation(); exportMedicalReportPDF('${p.id}')">病理报告</button>
+                            <button class="action-btn print" onclick="event.stopPropagation(); printSingleDesktop('${p.id}')">打印</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDesktopPatients() {
+            const search = document.getElementById('desktopPatientSearch').value.toLowerCase();
+            const status = document.getElementById('desktopStatusFilter').value;
+            
+            const filtered = Object.values(desktopPatientsData).filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(search) || p.id.toLowerCase().includes(search);
+                const matchStatus = !status || p.status === status;
+                return matchSearch && matchStatus;
+            });
+            
+            renderDesktopPatientList(filtered);
+        }
+
+        function showDesktopPatientDetail(id) {
+            const p = desktopPatientsData[id];
+            if (!p) return;
+            alert(`产妇详情\n\n姓名: ${p.name}\n年龄: ${p.age}岁\n住院号: ${p.hospitalId}\n孕周: ${p.gestation}\n床位: ${p.bed}\n入院时间: ${p.admitTime}\n当前阶段: ${p.stage}\n\n监测数据:\n宫缩: ${p.data.contraction} mmHg\n胎心: ${p.data.fetalHeart} bpm\n宫口: ${p.data.dilation} cm`);
+        }
+
+        function refreshDesktopData() {
+            Object.keys(desktopPatientsData).forEach(id => {
+                const p = desktopPatientsData[id];
+                if (p.status === 'monitoring' || p.status === 'alert') {
+                    p.data.contraction = Math.floor(Math.random() * 30 + 50);
+                    p.data.fetalHeart = Math.floor(Math.random() * 30 + 125);
+                }
+            });
+            updateDesktopDataStats();
+            renderDesktopPatientList();
+            alert('数据已刷新！');
+        }
+
+        async function exportSinglePDFDesktop(id) {
+            const p = desktopPatientsData[id];
+            if (!p) return;
+            
+            try {
+                const reportHtml = `
+                    <div style="font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 40px; background: white; width: 600px;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h1 style="font-size: 20px; color: #1e88e5; margin-bottom: 5px;">河南护理职业学院附属医院</h1>
+                            <h2 style="font-size: 18px; color: #303133; margin-bottom: 5px;">产程监测报告</h2>
+                            <p style="color: #909399; font-size: 12px;">生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 14px; color: #303133; margin-bottom: 10px; border-bottom: 2px solid #1e88e5; padding-bottom: 5px;">基本信息</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">姓名:</span> <strong>${p.name}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">年龄:</span> <strong>${p.age}岁</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">住院号:</span> <strong>${p.hospitalId}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">孕周:</span> <strong>${p.gestation}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">床位:</span> <strong>${p.bed}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">入院时间:</span> <strong>${p.admitTime}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">当前阶段:</span> <strong>${p.stage}</strong></div>
+                                <div style="padding: 6px; background: #f5f7fa; border-radius: 4px;"><span style="color: #909399;">监测设备:</span> <strong>${p.device}</strong></div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 14px; color: #303133; margin-bottom: 10px; border-bottom: 2px solid #67c23a; padding-bottom: 5px;">监测数据</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">宫缩压力:</span> <strong>${p.data.contraction} mmHg</strong></div>
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">胎心率:</span> <strong>${p.data.fetalHeart} bpm</strong></div>
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">宫口扩张:</span> <strong>${p.data.dilation} cm</strong></div>
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">产妇心率:</span> <strong>${p.data.maternalHeart} bpm</strong></div>
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">血氧饱和度:</span> <strong>${p.data.spo2}%</strong></div>
+                                <div style="padding: 6px; background: #f0f9eb; border-radius: 4px;"><span style="color: #909399;">疼痛指数:</span> <strong>${p.data.pain}/10</strong></div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 14px; color: #303133; margin-bottom: 10px; border-bottom: 2px solid #e6a23c; padding-bottom: 5px;">产程记录</h3>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                <thead>
+                                    <tr style="background: #f5f7fa;">
+                                        <th style="border: 1px solid #ebeef5; padding: 8px; text-align: center;">时间</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 8px; text-align: center;">宫缩(mmHg)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 8px; text-align: center;">胎心(bpm)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 8px; text-align: center;">宫口(cm)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 8px; text-align: left;">备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${p.history.map(h => `
+                                        <tr>
+                                            <td style="border: 1px solid #ebeef5; padding: 6px; text-align: center;">${h.time}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 6px; text-align: center;">${h.contraction}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 6px; text-align: center;">${h.fetalHeart}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 6px; text-align: center;">${h.dilation}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 6px;">${h.note}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-top: 30px; display: flex; justify-content: space-around;">
+                            <div style="text-align: center;">医师签名: ________________</div>
+                            <div style="text-align: center;">护士签名: ________________</div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; text-align: center; color: #909399; font-size: 10px;">
+                            河南护理职业学院附属医院 · 破壳守护助手
+                        </div>
+                    </div>
+                `;
+                
+                const container = document.createElement('div');
+                container.innerHTML = reportHtml;
+                container.style.position = 'absolute';
+                container.style.left = '-9999px';
+                document.body.appendChild(container);
+                
+                const canvas = await html2canvas(container, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+                document.body.removeChild(container);
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                doc.save(`${p.name}_产程报告_${new Date().toISOString().split('T')[0]}.pdf`);
+                alert('PDF导出成功！');
+            } catch (e) {
+                console.error(e);
+                alert('PDF导出失败');
+            }
+        }
+
+        async function exportMedicalReportPDF(id) {
+            const p = desktopPatientsData[id];
+            if (!p) return;
+            
+            try {
+                const reportHtml = `
+                    <div style="font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 30px; background: white; width: 600px;">
+                        <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px solid #1e88e5; padding-bottom: 15px;">
+                            <h1 style="font-size: 22px; color: #1e88e5; margin-bottom: 5px;">河南护理职业学院附属医院</h1>
+                            <h2 style="font-size: 18px; color: #303133; margin-bottom: 3px;">病 理 报 告</h2>
+                            <p style="color: #909399; font-size: 11px;">报告编号: MR${Date.now()} | 生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="font-size: 13px; color: #fff; background: #1e88e5; padding: 6px 10px; margin-bottom: 8px; border-radius: 3px;">患者信息</h3>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa; width: 25%;">姓名</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; width: 25%;">${p.name}</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa; width: 25%;">年龄</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; width: 25%;">${p.age}岁</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">住院号</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.hospitalId}</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">床号</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.bed}</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">孕周</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.gestation}</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">入院时间</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.admitTime}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="font-size: 13px; color: #fff; background: #67c23a; padding: 6px 10px; margin-bottom: 8px; border-radius: 3px;">产程诊断</h3>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa; width: 25%;">当前阶段</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; width: 25%;">${p.stage}</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa; width: 25%;">状态</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; width: 25%;">${p.status === 'monitoring' ? '监测中' : p.status === 'alert' ? '需关注' : '已完成'}</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">宫缩压力</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.data.contraction} mmHg</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">胎心率</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; color: ${p.data.fetalHeart > 160 || p.data.fetalHeart < 110 ? '#f56c6c' : '#67c23a'};">${p.data.fetalHeart} bpm</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">宫口扩张</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.data.dilation} cm</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">产妇心率</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.data.maternalHeart} bpm</td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">血氧饱和度</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.data.spo2}%</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px; background: #f5f7fa;">疼痛指数</td>
+                                    <td style="border: 1px solid #ebeef5; padding: 6px;">${p.data.pain}/10</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="font-size: 13px; color: #fff; background: #e6a23c; padding: 6px 10px; margin-bottom: 8px; border-radius: 3px;">产程进展记录</h3>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                                <thead>
+                                    <tr style="background: #f5f7fa;">
+                                        <th style="border: 1px solid #ebeef5; padding: 6px;">时间</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 6px;">宫缩(mmHg)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 6px;">胎心(bpm)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 6px;">宫口(cm)</th>
+                                        <th style="border: 1px solid #ebeef5; padding: 6px;">备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${p.history.map(h => `
+                                        <tr>
+                                            <td style="border: 1px solid #ebeef5; padding: 5px; text-align: center;">${h.time}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 5px; text-align: center;">${h.contraction}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 5px; text-align: center;">${h.fetalHeart}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 5px; text-align: center;">${h.dilation}</td>
+                                            <td style="border: 1px solid #ebeef5; padding: 5px;">${h.note}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="font-size: 13px; color: #fff; background: #909399; padding: 6px 10px; margin-bottom: 8px; border-radius: 3px;">诊断意见</h3>
+                            <div style="padding: 10px; background: #fafafa; border: 1px solid #ebeef5; border-radius: 4px; font-size: 12px; min-height: 60px;">
+                                ${p.status === 'alert' ? '⚠️ 胎心率异常，建议密切监测，必要时进行进一步检查。' : 
+                                  p.status === 'complete' ? '✅ 产程顺利结束，母婴平安。' : 
+                                  '产程进展正常，继续监测。建议保持良好的休息和营养。'}
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+                            <div style="text-align: center; width: 45%;">
+                                <div style="border-bottom: 1px solid #303133; margin-bottom: 5px; height: 30px;"></div>
+                                <div style="font-size: 11px; color: #606266;">主治医师签名</div>
+                            </div>
+                            <div style="text-align: center; width: 45%;">
+                                <div style="border-bottom: 1px solid #303133; margin-bottom: 5px; height: 30px;"></div>
+                                <div style="font-size: 11px; color: #606266;">报告日期</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 15px; text-align: center; color: #909399; font-size: 10px; border-top: 1px solid #ebeef5; padding-top: 10px;">
+                            河南护理职业学院附属医院 · 产科 · 破壳守护助手
+                        </div>
+                    </div>
+                `;
+                
+                const container = document.createElement('div');
+                container.innerHTML = reportHtml;
+                container.style.position = 'absolute';
+                container.style.left = '-9999px';
+                document.body.appendChild(container);
+                
+                const canvas = await html2canvas(container, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+                document.body.removeChild(container);
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                doc.save(`${p.name}_病理报告_${new Date().toISOString().split('T')[0]}.pdf`);
+                alert('病理报告导出成功！');
+            } catch (e) {
+                console.error(e);
+                alert('病理报告导出失败');
+            }
+        }
+
+        function printSingleDesktop(id) {
+            const p = desktopPatientsData[id];
+            if (!p) return;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>产程报告</title>
+                <style>body{font-family:sans-serif;padding:40px;}h1{text-align:center;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #333;padding:8px;text-align:center;}</style>
+                </head><body>
+                <h1>产程监测报告</h1>
+                <p style="text-align:center;">生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+                <h3>基本信息</h3>
+                <p>姓名: ${p.name} | 年龄: ${p.age}岁 | 住院号: ${p.hospitalId}</p>
+                <p>孕周: ${p.gestation} | 床位: ${p.bed} | 阶段: ${p.stage}</p>
+                <h3>监测数据</h3>
+                <p>宫缩: ${p.data.contraction} mmHg | 胎心: ${p.data.fetalHeart} bpm | 宫口: ${p.data.dilation} cm</p>
+                <h3>产程记录</h3>
+                <table><tr><th>时间</th><th>宫缩</th><th>胎心</th><th>宫口</th><th>备注</th></tr>
+                ${p.history.map(h => `<tr><td>${h.time}</td><td>${h.contraction}</td><td>${h.fetalHeart}</td><td>${h.dilation}</td><td>${h.note}</td></tr>`).join('')}
+                </table>
+                <p style="margin-top:40px;">医师签名: _________  护士签名: _________</p>
+                </body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        async function exportAllPDFDesktop() {
+            try {
+                const patients = Object.values(desktopPatientsData);
+                
+                const reportHtml = `
+                    <div style="font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 40px; background: white; width: 600px;">
+                        <h1 style="text-align: center; font-size: 24px; margin-bottom: 10px; color: #303133;">数据中心汇总报告</h1>
+                        <p style="text-align: center; color: #909399; font-size: 12px; margin-bottom: 30px;">生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 16px; color: #303133; margin-bottom: 10px; border-bottom: 2px solid #1e88e5; padding-bottom: 5px;">今日汇总</h3>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                <div style="padding: 15px; background: #ecf5ff; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: #1e88e5;">${patients.length}</div>
+                                    <div style="font-size: 12px; color: #909399;">在院产妇</div>
+                                </div>
+                                <div style="padding: 15px; background: #f0f9eb; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: #67c23a;">${patients.filter(p => p.status === 'monitoring').length}</div>
+                                    <div style="font-size: 12px; color: #909399;">监测中</div>
+                                </div>
+                                <div style="padding: 15px; background: #fdf6ec; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 24px; font-weight: bold; color: #e6a23c;">${patients.filter(p => p.status === 'complete').length}</div>
+                                    <div style="font-size: 12px; color: #909399;">今日分娩</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 16px; color: #303133; margin-bottom: 10px; border-bottom: 2px solid #67c23a; padding-bottom: 5px;">产妇列表</h3>
+                            ${patients.map((p, i) => `
+                                <div style="padding: 12px; background: #f5f7fa; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid ${p.status === 'alert' ? '#f56c6c' : p.status === 'monitoring' ? '#1e88e5' : '#67c23a'};">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <strong style="font-size: 15px;">${i + 1}. ${p.name}</strong>
+                                            <span style="color: #909399; font-size: 12px; margin-left: 10px;">${p.bed}床 | ${p.gestation}</span>
+                                        </div>
+                                        <span style="padding: 2px 8px; border-radius: 10px; font-size: 11px; background: ${p.status === 'monitoring' ? '#ecf5ff' : p.status === 'alert' ? '#fef0f0' : '#f0f9eb'}; color: ${p.status === 'monitoring' ? '#1e88e5' : p.status === 'alert' ? '#f56c6c' : '#67c23a'};">${p.status === 'monitoring' ? '监测中' : p.status === 'alert' ? '预警' : '已完成'}</span>
+                                    </div>
+                                    <div style="margin-top: 8px; font-size: 13px; color: #606266;">
+                                        阶段: ${p.stage} | 宫缩: ${p.data.contraction} mmHg | 胎心: ${p.data.fetalHeart} bpm | 宫口: ${p.data.dilation} cm
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div style="margin-top: 30px; text-align: center; color: #909399; font-size: 11px;">
+                            破壳守护助手 - 数据中心
+                        </div>
+                    </div>
+                `;
+                
+                const container = document.createElement('div');
+                container.innerHTML = reportHtml;
+                container.style.position = 'absolute';
+                container.style.left = '-9999px';
+                document.body.appendChild(container);
+                
+                const canvas = await html2canvas(container, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+                document.body.removeChild(container);
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                doc.addImage(imgData, 'PNG', 0, 0, imgWidth, Math.min(imgHeight, 297));
+                doc.save(`数据中心汇总报告_${new Date().toISOString().split('T')[0]}.pdf`);
+                alert('汇总报告导出成功！');
+            } catch (e) {
+                console.error(e);
+                alert('PDF导出失败');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            updateAllPagesData();
+            
+            initDesktopSpeech();
+            
+            playMedicalWelcomeVoice();
+            
+            globalDataUpdateInterval = setInterval(() => {
+                updatePatientDataRandomly();
+                updateAllPagesData();
+            }, 3000);
+            
+            setTimeout(() => {
+                initDesktopTrendChart();
+                updateDesktopDataStats();
+                renderDesktopPatientList();
+            }, 500);
+        });
+        
+        function playMedicalWelcomeVoice() {
+            const speechSynthesis = window.speechSynthesis;
+            if (!speechSynthesis) return;
+            
+            const welcomeMessages = [
+                '医护人员您好，欢迎进入医护端。您可以同时监测多位产妇，查看实时数据，导出专业报告。祝工作顺利！',
+                '医生您好，欢迎来到医护管理端。在这里您可以高效管理产妇信息，实时监测数据，生成专业报告。感谢您的辛勤付出！',
+                '欢迎回来！当前系统运行正常，所有监测设备已就绪。祝您工作愉快！'
+            ];
+            
+            const message = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+            
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.8;
+            
+            utterance.onerror = (e) => {
+                console.log('欢迎语音播放出错:', e);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>

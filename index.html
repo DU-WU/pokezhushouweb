@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>破壳守护助手 - 河南护理职业学院附属医院</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: white;
+        }
+        
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: bottom;
+            opacity: 0.3;
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+        
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 25s; }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; animation-duration: 20s; width: 15px; height: 15px; }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; animation-duration: 18s; }
+        .particle:nth-child(4) { left: 40%; animation-delay: 1s; animation-duration: 22s; width: 8px; height: 8px; }
+        .particle:nth-child(5) { left: 50%; animation-delay: 3s; animation-duration: 24s; }
+        .particle:nth-child(6) { left: 60%; animation-delay: 5s; animation-duration: 19s; width: 12px; height: 12px; }
+        .particle:nth-child(7) { left: 70%; animation-delay: 2s; animation-duration: 21s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 4s; animation-duration: 23s; width: 6px; height: 6px; }
+        .particle:nth-child(9) { left: 90%; animation-delay: 1s; animation-duration: 20s; }
+        .particle:nth-child(10) { left: 15%; animation-delay: 3s; animation-duration: 26s; width: 14px; height: 14px; }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .main-container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 40px 140px;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hospital-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hospital-icon {
+            font-size: 18px;
+        }
+        
+        .hospital-name {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        
+        .app-logo {
+            font-size: 50px;
+            margin-bottom: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .app-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            letter-spacing: 4px;
+        }
+        
+        .app-subtitle {
+            font-size: 14px;
+            font-weight: 300;
+            opacity: 0.9;
+            letter-spacing: 2px;
+        }
+        
+        .entry-section {
+            display: flex;
+            gap: 24px;
+            flex-wrap: nowrap;
+            justify-content: center;
+            animation: fadeInUp 1s ease 0.3s both;
+            width: 100%;
+            max-width: 880px;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .entry-card {
+            flex: 1;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .entry-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .entry-card:hover::before {
+            left: 100%;
+        }
+        
+        .entry-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .entry-card.patient {
+            background: linear-gradient(135deg, rgba(236, 64, 122, 0.3) 0%, rgba(173, 20, 87, 0.3) 100%);
+        }
+        
+        .entry-card.patient:hover {
+            background: linear-gradient(135deg, rgba(236, 64, 122, 0.5) 0%, rgba(173, 20, 87, 0.5) 100%);
+        }
+        
+        .entry-card.medical {
+            background: linear-gradient(135deg, rgba(30, 136, 229, 0.3) 0%, rgba(21, 101, 192, 0.3) 100%);
+        }
+        
+        .entry-card.medical:hover {
+            background: linear-gradient(135deg, rgba(30, 136, 229, 0.5) 0%, rgba(21, 101, 192, 0.5) 100%);
+        }
+        
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .card-desc {
+            font-size: 12px;
+            opacity: 0.85;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        
+        .card-features {
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        
+        .feature-icon {
+            font-size: 14px;
+        }
+        
+        .enter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+        
+        .patient .enter-btn {
+            background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%);
+            color: white;
+        }
+        
+        .medical .enter-btn {
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+        }
+        
+        .enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .footer-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .footer-single-line {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .footer-link {
+            color: white;
+            text-decoration: none;
+            font-size: 11px;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        
+        .footer-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+        
+        .footer-divider {
+            color: white;
+            opacity: 0.3;
+            font-size: 10px;
+        }
+        
+        .footer-copyright {
+            color: white;
+            font-size: 10px;
+            opacity: 0.6;
+            letter-spacing: 0.5px;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            color: white;
+            font-size: 14px;
+            line-height: 1.8;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .modal-body h4 {
+            font-size: 15px;
+            margin: 16px 0 8px;
+            opacity: 0.9;
+        }
+        
+        .modal-body h4:first-child {
+            margin-top: 0;
+        }
+        
+        .modal-body p {
+            margin: 8px 0;
+            opacity: 0.85;
+        }
+        
+        .modal-body ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .modal-body li {
+            margin: 6px 0;
+            opacity: 0.85;
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: heartFloat 15s linear infinite;
+            opacity: 0.3;
+        }
+        
+        @keyframes heartFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 25px;
+            animation: fadeIn 1s ease 0.6s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 768px) {
+            .app-title {
+                font-size: 28px;
+            }
+            
+            .entry-section {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .entry-card {
+                max-width: 100%;
+            }
+            
+            .stats-bar {
+                gap: 20px;
+            }
+            
+            .stat-value {
+                font-size: 20px;
+            }
+            
+            .main-container {
+                padding: 20px 16px 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-container">
+        <div class="background-image"></div>
+        <div class="background-overlay"></div>
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+    </div>
+    
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <div class="main-container">
+        <div class="logo-section">
+            <div class="hospital-badge">
+                <span class="hospital-icon">🏥</span>
+                <span class="hospital-name">河南护理职业学院附属医院</span>
+            </div>
+            <div class="app-logo">👶</div>
+            <h1 class="app-title">破壳守护助手</h1>
+            <p class="app-subtitle">智能产程监测与引导系统</p>
+        </div>
+        
+        <div class="entry-section">
+            <div class="entry-card patient" onclick="enterPatient()">
+                <span class="card-icon">🤰</span>
+                <h2 class="card-title">产妇端</h2>
+                <p class="card-desc">专为孕产妇及家属设计，实时监测产程数据，提供专业语音引导和心理支持</p>
+                <div class="card-features">
+                    <div class="feature-item">
+                        <span class="feature-icon">📊</span>
+                        <span>实时监测数据展示</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🎵</span>
+                        <span>智能语音引导导航</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">👨‍👩‍👧</span>
+                        <span>家属互动消息推送</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">💪</span>
+                        <span>产程心理支持辅导</span>
+                    </div>
+                </div>
+                <button class="enter-btn">
+                    <span>进入产妇端</span>
+                    <span>→</span>
+                </button>
+            </div>
+            
+            <div class="entry-card medical" onclick="enterMedical()">
+                <span class="card-icon">👨‍⚕️</span>
+                <h2 class="card-title">医护端</h2>
+                <p class="card-desc">为医护人员打造，多产妇同时监测，数据统计分析，报告导出打印</p>
+                <div class="card-features">
+                    <div class="feature-item">
+                        <span class="feature-icon">📡</span>
+                        <span>多设备蓝牙连接</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📈</span>
+                        <span>数据中心统计分析</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📄</span>
+                        <span>报告导出PDF打印</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔔</span>
+                        <span>异常预警实时提醒</span>
+                    </div>
+                </div>
+                <button class="enter-btn">
+                    <span>进入医护端</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-value" id="statPatients">1,280+</span>
+                <span class="stat-label">服务产妇</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statDoctors">50+</span>
+                <span class="stat-label">专业医护</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statYears">5+</span>
+                <span class="stat-label">服务年限</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statSatisfaction">99.8%</span>
+                <span class="stat-label">满意度</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-section">
+        <div class="footer-single-line">
+            <a href="javascript:void(0)" class="footer-link" onclick="showModal('help')">使用帮助</a>
+            <span class="footer-divider">|</span>
+            <a href="javascript:void(0)" class="footer-link" onclick="showModal('privacy')">隐私政策</a>
+            <span class="footer-divider">|</span>
+            <a href="javascript:void(0)" class="footer-link" onclick="showModal('contact')">联系我们</a>
+            <span class="footer-divider">|</span>
+            <a href="javascript:void(0)" class="footer-link" onclick="showModal('about')">关于我们</a>
+            <span class="footer-divider">|</span>
+            <span class="footer-copyright">© 2026 河南护理职业学院 · 破壳守护团队</span>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        function enterPatient() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            const isMobile = /mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
+            
+            if (isMobile) {
+                window.location.href = 'patient.html';
+            } else {
+                window.location.href = 'patient-desktop.html';
+            }
+        }
+        
+        function enterMedical() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            const isMobile = /mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
+            
+            if (isMobile) {
+                window.location.href = 'mobile.html';
+            } else {
+                window.location.href = 'desktop.html';
+            }
+        }
+        
+        const modalContents = {
+            help: {
+                title: '使用帮助',
+                content: `
+                    <h4>🎯 系统介绍</h4>
+                    <p>破壳守护助手是一款智能产程监测与引导系统，为孕产妇和医护人员提供全方位的服务支持。</p>
+                    
+                    <h4>🤰 产妇端功能</h4>
+                    <ul>
+                        <li>实时监测：查看宫缩、胎心等产程数据</li>
+                        <li>语音引导：智能语音陪伴您度过产程</li>
+                        <li>家属互动：接收来自家人的鼓励消息</li>
+                        <li>心理支持：获得专业的心理疏导建议</li>
+                    </ul>
+                    
+                    <h4>👨‍⚕️ 医护端功能</h4>
+                    <ul>
+                        <li>多产妇监测：同时监测多位产妇数据</li>
+                        <li>数据中心：查看统计分析报告</li>
+                        <li>报告导出：生成PDF专业报告</li>
+                        <li>异常预警：实时接收异常提醒</li>
+                    </ul>
+                    
+                    <h4>💡 使用提示</h4>
+                    <p>首次使用请确保设备已连接蓝牙监测设备，并授予相应权限。</p>
+                `
+            },
+            privacy: {
+                title: '隐私政策',
+                content: `
+                    <h4>🔒 信息收集</h4>
+                    <p>我们仅收集必要的医疗监测数据和用户基本信息，用于提供产程监测服务。</p>
+                    
+                    <h4>🛡️ 信息保护</h4>
+                    <p>所有数据均采用加密传输和存储，严格遵循医疗数据安全规范，确保您的隐私安全。</p>
+                    
+                    <h4>📋 信息使用</h4>
+                    <ul>
+                        <li>提供产程监测和引导服务</li>
+                        <li>生成医疗报告供医护人员参考</li>
+                        <li>改进系统服务质量</li>
+                    </ul>
+                    
+                    <h4>⚖️ 用户权利</h4>
+                    <p>您有权查看、修改和删除您的个人信息。如需帮助，请联系我们。</p>
+                    
+                    <h4>📅 政策更新</h4>
+                    <p>本隐私政策最后更新于2026年1月，如有变更将及时通知用户。</p>
+                `
+            },
+            contact: {
+                title: '联系我们',
+                content: `
+                    <h4>🏥 医院信息</h4>
+                    <p>河南护理职业学院附属医院</p>
+                    
+                    <h4>📍 地址</h4>
+                    <p>河南省安阳市文峰区</p>
+                    
+                    <h4>📞 联系电话</h4>
+                    <p>产科咨询热线：400-XXX-XXXX</p>
+                    <p>咨询电话：17335387598</p>
+                    <p>技术支持：0372-XXXXXXX</p>
+                    
+                    <h4>📧 电子邮箱</h4>
+                    <p>service@hnhlzyxy.com</p>
+                    
+                    <h4>⏰ 服务时间</h4>
+                    <p>周一至周日 24小时</p>
+                    <p>技术支持：工作日 9:00-18:00</p>
+                    
+                    <h4>💬 在线反馈</h4>
+                    <p>如有问题或建议，欢迎通过系统内反馈功能联系我们。</p>
+                `
+            },
+            about: {
+                title: '关于我们',
+                content: `
+                    <h4>🏥 破壳守护团队</h4>
+                    <p>破壳守护团队隶属于河南护理职业学院附属医院，致力于用科技守护每一位准妈妈和宝宝的健康。</p>
+                    
+                    <h4>🎯 我们的使命</h4>
+                    <p>通过智能化技术，为孕产妇提供安全、便捷、温馨的产程监测体验，让每一次分娩都成为美好的回忆。</p>
+                    
+                    <h4>💡 核心技术</h4>
+                    <ul>
+                        <li>物联网监测设备</li>
+                        <li>人工智能语音引导</li>
+                        <li>大数据分析平台</li>
+                        <li>云计算安全存储</li>
+                    </ul>
+                    
+                    <h4>🏆 荣誉资质</h4>
+                    <p>获得多项医疗信息化创新奖项，通过ISO27001信息安全认证。</p>
+                    
+                    <h4>🤝 合作伙伴</h4>
+                    <p>与多家医疗机构建立合作关系，共同推动智慧医疗发展。</p>
+                `
+            }
+        };
+        
+        function showModal(type) {
+            const modal = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            if (modalContents[type]) {
+                title.textContent = modalContents[type].title;
+                body.innerHTML = modalContents[type].content;
+                modal.classList.add('active');
+            }
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.remove('active');
+        }
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const hearts = ['💗', '💖', '💝', '💕', '💓', '🤱', '👶', '🧸'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (15 + Math.random() * 10) + 's';
+                heart.style.fontSize = (15 + Math.random() * 15) + 'px';
+                container.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 25000);
+            }, 2000);
+        }
+        
+        function animateStats() {
+            const stats = [
+                { id: 'statPatients', target: 1280, suffix: '+' },
+                { id: 'statDoctors', target: 50, suffix: '+' },
+                { id: 'statYears', target: 5, suffix: '+' },
+                { id: 'statSatisfaction', target: 99.8, suffix: '%', decimal: true }
+            ];
+            
+            stats.forEach(stat => {
+                const element = document.getElementById(stat.id);
+                let current = 0;
+                const increment = stat.target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= stat.target) {
+                        current = stat.target;
+                        clearInterval(timer);
+                    }
+                    if (stat.decimal) {
+                        element.textContent = current.toFixed(1) + stat.suffix;
+                    } else {
+                        element.textContent = Math.floor(current).toLocaleString() + stat.suffix;
+                    }
+                }, 30);
+            });
+        }
+        
+        // 语音自动播放功能
+        let speechSynthesis = window.speechSynthesis;
+        let welcomePlayed = false;
+        
+        const welcomeMessages = [
+            '您好，欢迎使用破壳守护助手。我们以专业为基石，以守护为使命，以智能科技为驱动，为您提供高效、便捷、安心的全场景服务支持，全程守护、精准响应您的每一项需求。请选择您需要进入的服务端口。'
+        ];
+        
+        const patientWelcomeMessages = [
+            '亲爱的准妈妈，欢迎您来到产妇端。在这里，您可以实时查看产程数据，接收家人的鼓励，还有专业的语音引导陪伴您。祝您一切顺利！',
+            '准妈妈您好，欢迎进入产妇端。我们将全程陪伴您，提供专业的产程监测和温馨的语音引导。加油，您一定可以的！'
+        ];
+        
+        const medicalWelcomeMessages = [
+            '医护人员您好，欢迎进入医护端。您可以同时监测多位产妇，查看实时数据，导出专业报告。祝工作顺利！',
+            '医生您好，欢迎来到医护管理端。在这里您可以高效管理产妇信息，实时监测数据，生成专业报告。感谢您的辛勤付出！'
+        ];
+        
+        function playWelcomeVoice() {
+            if (welcomePlayed || !speechSynthesis) return;
+            
+            welcomePlayed = true;
+            
+            const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+            
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(randomMessage);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.8;
+            
+            utterance.onend = () => {
+                console.log('欢迎语音播放完成');
+            };
+            
+            utterance.onerror = (e) => {
+                console.log('语音播放出错:', e);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        function playPortVoice(portType) {
+            if (!speechSynthesis) return;
+            
+            speechSynthesis.cancel();
+            
+            let message;
+            if (portType === 'patient') {
+                message = patientWelcomeMessages[Math.floor(Math.random() * patientWelcomeMessages.length)];
+            } else {
+                message = medicalWelcomeMessages[Math.floor(Math.random() * medicalWelcomeMessages.length)];
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.8;
+            
+            utterance.onend = () => {
+                console.log('端口语音播放完成');
+            };
+            
+            utterance.onerror = (e) => {
+                console.log('语音播放出错:', e);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        function autoPlayWelcome() {
+            const playOnInteraction = () => {
+                playWelcomeVoice();
+                document.removeEventListener('click', playOnInteraction);
+                document.removeEventListener('touchstart', playOnInteraction);
+                document.removeEventListener('keydown', playOnInteraction);
+            };
+            
+            document.addEventListener('click', playOnInteraction, { once: true });
+            document.addEventListener('touchstart', playOnInteraction, { once: true });
+            document.addEventListener('keydown', playOnInteraction, { once: true });
+            
+            setTimeout(() => {
+                if (!welcomePlayed) {
+                    playWelcomeVoice();
+                }
+            }, 5000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            createFloatingHearts();
+            setTimeout(animateStats, 500);
+            autoPlayWelcome();
+        });
+    </script>
+</body>
+</html>

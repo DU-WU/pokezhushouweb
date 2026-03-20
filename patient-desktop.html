@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>破壳守护助手 - 产妇端 (电脑版)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            color: #1f2937;
+            min-height: 100vh;
+        }
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            gap: 0;
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #ec407a 0%, #d81b60 50%, #ad1457 100%);
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hospital-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-home-link {
+            text-decoration: none;
+            margin-left: 8px;
+            transition: transform 0.2s;
+        }
+        .back-home-link:hover {
+            transform: scale(1.2);
+        }
+        .patient-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 16px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        .patient-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .patient-info {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .stage-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 16px;
+            display: inline-block;
+        }
+        .nav-menu {
+            flex: 1;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.15);
+        }
+        .nav-icon {
+            font-size: 20px;
+        }
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .current-time {
+            font-size: 14px;
+            color: #6b7280;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .data-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .data-item.highlight {
+            background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+            border: 2px solid #10b981;
+        }
+        .data-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .data-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }
+        .data-value {
+            font-size: 27px;
+            font-weight: 700;
+            color: #ec407a;
+        }
+        .data-unit {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+        .data-status {
+            font-size: 11px;
+            margin-top: 6px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        .data-status.normal {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+        .data-status.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+        .data-trend {
+            font-size: 11px;
+            margin-top: 6px;
+            color: #ec407a;
+        }
+        .data-tip {
+            font-size: 11px;
+            margin-top: 6px;
+            color: #6b7280;
+        }
+        .pain-dots {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+        .pain-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e5e7eb;
+        }
+        .pain-dot:nth-child(-n+3) {
+            background: #86efac;
+        }
+        .pain-dot:nth-child(n+4):nth-child(-n+6) {
+            background: #fde047;
+        }
+        .pain-dot:nth-child(n+7) {
+            background: #fca5a5;
+        }
+        .pain-dot.active {
+            box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.3);
+            transform: scale(1.2);
+        }
+        .progress-section {
+            margin-top: 20px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        .progress-bar {
+            height: 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ec407a, #f48fb1);
+            border-radius: 6px;
+            transition: width 0.5s;
+        }
+        .hospital-footer {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .hospital-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .hospital-info-item strong {
+            color: #374151;
+        }
+        .panel-section {
+            margin-bottom: 30px;
+        }
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .voice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .voice-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: #fdf2f8;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .voice-item:hover {
+            background: #fce7f3;
+            transform: translateX(4px);
+        }
+        .voice-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .voice-info {
+            flex: 1;
+        }
+        .voice-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .voice-duration {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .family-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .family-stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .family-stat-icon {
+            font-size: 20px;
+        }
+        .family-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ec407a;
+        }
+        .family-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .help-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .help-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        .help-content {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        .breathing-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .breathing-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+        .breathing-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .breathing-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ec407a, #f48fb1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            animation: breathe 4s ease-in-out infinite;
+            box-shadow: 0 4px 20px rgba(236, 64, 122, 0.3);
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .breathing-text {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .breathing-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        .breathing-btn {
+            background: linear-gradient(135deg, #ec407a, #f48fb1);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .breathing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 64, 122, 0.3);
+        }
+        .breathing-btn.secondary {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        .family-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+        .message-sender {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .message-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-left: auto;
+        }
+        .message-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .message-btn {
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: none;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .message-btn.play {
+            background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%);
+            color: white;
+        }
+        .breathing-indicator {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+        .breathing-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ec407a 0%, #ad1457 100%);
+            animation: breathe 4s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+        }
+        .breathing-text {
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .chart-container {
+            height: 200px;
+            margin-top: 16px;
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 16px;
+        }
+        .chart-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .chart-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .chart-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ec407a;
+        }
+        .monitor-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .monitor-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .monitor-card.highlight-card {
+            background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+            border: 2px solid #10b981;
+        }
+        .monitor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .monitor-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .monitor-info {
+            flex: 1;
+        }
+        .monitor-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        .monitor-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .monitor-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .monitor-unit {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        .monitor-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .status-normal {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+        .status-active {
+            background: rgba(236, 64, 122, 0.1);
+            color: #ec407a;
+        }
+        .status-good {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .status-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+        .monitor-range {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .monitor-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+        .monitor-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .monitor-bar-fill.green {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .monitor-bar-fill.pink {
+            background: linear-gradient(90deg, #ec407a, #f472b6);
+        }
+        .monitor-bar-fill.blue {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+        .monitor-bar-fill.yellow {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+        .pain-indicator {
+            display: flex;
+            gap: 4px;
+            margin: 8px 0;
+        }
+        .pain-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #e5e7eb;
+        }
+        .pain-dot.filled {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .legend-dot.pink {
+            background: #ec407a;
+        }
+        .legend-dot.green {
+            background: #10b981;
+        }
+        .legend-dot.blue {
+            background: #3b82f6;
+        }
+        .legend-dot.yellow {
+            background: #f59e0b;
+        }
+        .legend-dot.red {
+            background: #ef4444;
+        }
+        .voice-categories {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .voice-category-btn {
+            background: #f3f4f6;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .voice-category-btn:hover {
+            background: #e5e7eb;
+        }
+        .voice-category-btn.active {
+            background: linear-gradient(135deg, #ec407a, #f48fb1);
+            color: white;
+        }
+        .quick-voice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .quick-voice-item {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .quick-voice-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #ec407a;
+        }
+        .quick-voice-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .quick-voice-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .quick-voice-duration {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .voice-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 0;
+        }
+        .voice-stat-item {
+            text-align: center;
+        }
+        .voice-stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .voice-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ec407a;
+        }
+        .voice-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .family-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .family-stat-card {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s;
+        }
+        .family-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .family-stat-card .family-stat-icon {
+            font-size: 32px;
+        }
+        .family-stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ec407a;
+        }
+        .family-stat-text {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .online-family-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .online-family-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .online-family-item:hover {
+            background: #f3f4f6;
+        }
+        .online-family-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ec407a, #f48fb1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .online-family-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .online-family-status {
+            font-size: 11px;
+            color: #10b981;
+        }
+        .thank-you-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .thank-you-input {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            resize: none;
+            font-family: inherit;
+        }
+        .thank-you-input:focus {
+            outline: none;
+            border-color: #ec407a;
+        }
+        .thank-you-btn {
+            background: linear-gradient(135deg, #ec407a, #f48fb1);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .thank-you-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 64, 122, 0.3);
+        }
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .help-card {
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .help-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .help-card-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+        .help-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        .help-card-content {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        .help-card-content p {
+            margin: 8px 0;
+        }
+        .help-tip {
+            background: rgba(236, 64, 122, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: #ec407a;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .data-reference-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .data-reference-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+        .data-ref-label {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 500;
+        }
+        .data-ref-value {
+            font-size: 14px;
+            color: #ec407a;
+            font-weight: 600;
+        }
+        .hospital-service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .hospital-service-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+        .service-icon {
+            font-size: 24px;
+        }
+        .service-info {
+            flex: 1;
+        }
+        .service-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .service-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-top: 2px;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="hospital-badge">🏥 河南护理职业学院附属医院 <a href="index.html" class="back-home-link" title="返回首页">🏠</a></div>
+                <div class="patient-avatar">🤰</div>
+                <div class="patient-name">张女士</div>
+                <div class="patient-info">39周+2 | 101床</div>
+                <div class="stage-badge">✨ 活跃期</div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" onclick="switchPage('home', this)">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('monitor', this)">
+                    <span class="nav-icon">📊</span>
+                    <span>监测数据</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('voice', this)">
+                    <span class="nav-icon">🎵</span>
+                    <span>语音引导</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('family', this)">
+                    <span class="nav-icon">👨‍👩‍👧</span>
+                    <span>家属互动</span>
+                </div>
+                <div class="nav-item" onclick="switchPage('help', this)">
+                    <span class="nav-icon">❓</span>
+                    <span>帮助中心</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="page active" id="page-home">
+                <div class="page-header">
+                    <h1 class="page-title">欢迎，张女士</h1>
+                    <div class="current-time" id="currentTime"></div>
+                </div>
+                
+                <div class="content-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <div class="card-title-icon">📊</div>
+                            实时监测
+                        </div>
+                        <div class="data-grid">
+                            <div class="data-item highlight">
+                                <div class="data-label">💓 胎心率</div>
+                                <div class="data-value" id="heartRate">142</div>
+                                <div class="data-unit">bpm</div>
+                                <div class="data-status normal">正常范围</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">📈 宫缩压力</div>
+                                <div class="data-value" id="contraction">65</div>
+                                <div class="data-unit">mmHg</div>
+                                <div class="data-trend">↑ 强度增加中</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">⚡ 用力协调性</div>
+                                <div class="data-value" id="coordination">68</div>
+                                <div class="data-unit">%</div>
+                                <div class="data-tip">配合良好</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">😴 疲劳指数</div>
+                                <div class="data-value" id="fatigue">45</div>
+                                <div class="data-unit">%</div>
+                                <div class="data-status warning">中等疲劳</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">💊 疼痛指数</div>
+                                <div class="data-value" id="pain">6</div>
+                                <div class="data-unit">/ 10</div>
+                                <div class="pain-dots">
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot active"></span>
+                                    <span class="pain-dot"></span>
+                                    <span class="pain-dot"></span>
+                                    <span class="pain-dot"></span>
+                                    <span class="pain-dot"></span>
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">🩸 出血量估算</div>
+                                <div class="data-value" id="bleeding">80</div>
+                                <div class="data-unit">ml</div>
+                                <div class="data-status normal">正常范围</div>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>产程进展</span>
+                                <span id="progressText">活跃期 - 50%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 50%"></div>
+                            </div>
+                        </div>
+                        <div class="breathing-section">
+                            <div class="breathing-title">🌬️ 呼吸引导</div>
+                            <div class="breathing-indicator">
+                                <div class="breathing-circle" id="breathingCircle">🌬️</div>
+                            </div>
+                            <div class="breathing-text" id="breathingText">
+                                跟随圆圈的节奏呼吸<br>吸气... 呼气...
+                            </div>
+                            <div class="breathing-controls">
+                                <button class="breathing-btn" onclick="startBreathing()">开始引导</button>
+                                <button class="breathing-btn secondary" onclick="stopBreathing()">停止</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <div class="card-title-icon">📈</div>
+                            实时趋势监测
+                            <span style="font-size: 12px; color: #9ca3af; margin-left: auto;">最近6小时数据</span>
+                        </div>
+                        <div class="chart-grid">
+                            <div class="chart-item">
+                                <div class="chart-header">
+                                    <span class="chart-label">💓 胎心率趋势</span>
+                                    <span class="chart-value" id="chartHeartRate">142 bpm</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-item">
+                                <div class="chart-header">
+                                    <span class="chart-label">📈 宫缩压力趋势</span>
+                                    <span class="chart-value" id="chartContraction">65 mmHg</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="contractionTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hospital-footer" style="grid-column: span 2;">
+                        <div class="hospital-info-item">
+                            <span>🏥</span>
+                            <strong>河南护理职业学院附属医院</strong>
+                        </div>
+                        <div class="hospital-info-item">
+                            <span>📞</span>
+                            <span>急救: <strong>120</strong></span>
+                        </div>
+                        <div class="hospital-info-item">
+                            <span>📱</span>
+                            <span>咨询: <strong>17335387598</strong></span>
+                        </div>
+                        <div class="hospital-info-item">
+                            <span>📍</span>
+                            <span>河南省安阳市文峰区</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page" id="page-monitor">
+                <div class="page-header">
+                    <h1 class="page-title">📊 监测数据</h1>
+                    <div class="current-time" id="monitorTime"></div>
+                </div>
+                <div class="content-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <span>📊 实时数据总览</span>
+                            <span style="font-size: 12px; color: #9ca3af; margin-left: auto;">数据每3秒更新</span>
+                        </div>
+                        <div class="monitor-dashboard">
+                            <div class="monitor-card highlight-card">
+                                <div class="monitor-icon">💓</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">胎心率</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorHeartRate">142</span>
+                                        <span class="monitor-unit">bpm</span>
+                                    </div>
+                                    <div class="monitor-status status-normal">● 正常范围</div>
+                                    <div class="monitor-range">正常: 110-160</div>
+                                </div>
+                                <div class="monitor-bar">
+                                    <div class="monitor-bar-fill green" id="heartRateBar" style="width: 71%"></div>
+                                </div>
+                            </div>
+                            <div class="monitor-card">
+                                <div class="monitor-icon">📈</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">宫缩压力</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorContraction">65</span>
+                                        <span class="monitor-unit">mmHg</span>
+                                    </div>
+                                    <div class="monitor-status status-active">↑ 强度增加中</div>
+                                    <div class="monitor-range">当前阶段: 50-80</div>
+                                </div>
+                                <div class="monitor-bar">
+                                    <div class="monitor-bar-fill pink" id="contractionBar" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="monitor-card">
+                                <div class="monitor-icon">⚡</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">用力协调性</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorCoordination">68</span>
+                                        <span class="monitor-unit">%</span>
+                                    </div>
+                                    <div class="monitor-status status-good">✓ 配合良好</div>
+                                    <div class="monitor-range">目标: >70%</div>
+                                </div>
+                                <div class="monitor-bar">
+                                    <div class="monitor-bar-fill blue" id="coordinationBar" style="width: 68%"></div>
+                                </div>
+                            </div>
+                            <div class="monitor-card">
+                                <div class="monitor-icon">😴</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">疲劳指数</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorFatigue">45</span>
+                                        <span class="monitor-unit">%</span>
+                                    </div>
+                                    <div class="monitor-status status-warning">⚠ 中等疲劳</div>
+                                    <div class="monitor-range">建议休息</div>
+                                </div>
+                                <div class="monitor-bar">
+                                    <div class="monitor-bar-fill yellow" id="fatigueBar" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div class="monitor-card">
+                                <div class="monitor-icon">💊</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">疼痛指数</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorPain">6</span>
+                                        <span class="monitor-unit">/ 10</span>
+                                    </div>
+                                    <div class="pain-indicator">
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot filled"></span>
+                                        <span class="pain-dot"></span>
+                                        <span class="pain-dot"></span>
+                                        <span class="pain-dot"></span>
+                                        <span class="pain-dot"></span>
+                                    </div>
+                                    <div class="monitor-range">中度疼痛</div>
+                                </div>
+                            </div>
+                            <div class="monitor-card">
+                                <div class="monitor-icon">🩸</div>
+                                <div class="monitor-info">
+                                    <div class="monitor-label">出血量估算</div>
+                                    <div class="monitor-value-row">
+                                        <span class="monitor-value" id="monitorBleeding">80</span>
+                                        <span class="monitor-unit">ml</span>
+                                    </div>
+                                    <div class="monitor-status status-normal">● 正常范围</div>
+                                    <div class="monitor-range">警戒值: >500ml</div>
+                                </div>
+                                <div class="monitor-bar">
+                                    <div class="monitor-bar-fill green" id="bleedingBar" style="width: 16%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📈 宫缩监测曲线</div>
+                        <div class="chart-container">
+                            <canvas id="contractionChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot pink"></span>宫缩强度</span>
+                            <span class="legend-item"><span class="legend-dot green"></span>正常范围</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">💓 胎心监测曲线</div>
+                        <div class="chart-container">
+                            <canvas id="fetalHeartChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot pink"></span>胎心率</span>
+                            <span class="legend-item"><span class="legend-dot green"></span>正常范围</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">⚡ 协调性趋势</div>
+                        <div class="chart-container">
+                            <canvas id="coordinationChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot blue"></span>协调性</span>
+                            <span class="legend-item"><span class="legend-dot yellow"></span>目标线</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">😴 疲劳指数趋势</div>
+                        <div class="chart-container">
+                            <canvas id="fatigueChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot yellow"></span>疲劳指数</span>
+                            <span class="legend-item"><span class="legend-dot red"></span>警戒线</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page" id="page-voice">
+                <div class="page-header">
+                    <h1 class="page-title">🎵 语音引导</h1>
+                    <span style="font-size: 12px; color: #9ca3af;">专业产程语音指导，帮助您顺利分娩</span>
+                </div>
+                <div class="content-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <span>📚 语音库</span>
+                            <span style="font-size: 12px; color: #9ca3af; margin-left: auto;">共25条专业语音</span>
+                        </div>
+                        <div class="voice-categories">
+                            <button class="voice-category-btn active" onclick="filterVoice('all')">全部</button>
+                            <button class="voice-category-btn" onclick="filterVoice('breathing')">🌬️ 呼吸</button>
+                            <button class="voice-category-btn" onclick="filterVoice('encouragement')">💪 鼓励</button>
+                            <button class="voice-category-btn" onclick="filterVoice('relaxation')">😌 放松</button>
+                            <button class="voice-category-btn" onclick="filterVoice('pushing')">🔥 用力</button>
+                        </div>
+                        <div class="voice-list" id="voiceList"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🎯 快速播放</div>
+                        <div class="quick-voice-grid">
+                            <div class="quick-voice-item" onclick="playVoice('breathing')">
+                                <div class="quick-voice-icon">🌬️</div>
+                                <div class="quick-voice-title">深呼吸引导</div>
+                                <div class="quick-voice-duration">2:30</div>
+                            </div>
+                            <div class="quick-voice-item" onclick="playVoice('encouragement')">
+                                <div class="quick-voice-icon">💪</div>
+                                <div class="quick-voice-title">加油鼓励</div>
+                                <div class="quick-voice-duration">1:45</div>
+                            </div>
+                            <div class="quick-voice-item" onclick="playVoice('relaxation')">
+                                <div class="quick-voice-icon">😌</div>
+                                <div class="quick-voice-title">放松练习</div>
+                                <div class="quick-voice-duration">5:00</div>
+                            </div>
+                            <div class="quick-voice-item" onclick="playVoice('pushing')">
+                                <div class="quick-voice-icon">🔥</div>
+                                <div class="quick-voice-title">用力指导</div>
+                                <div class="quick-voice-duration">3:20</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 播放统计</div>
+                        <div class="voice-stats">
+                            <div class="voice-stat-item">
+                                <div class="voice-stat-icon">🎵</div>
+                                <div class="voice-stat-value">12</div>
+                                <div class="voice-stat-label">已播放</div>
+                            </div>
+                            <div class="voice-stat-item">
+                                <div class="voice-stat-icon">⏱️</div>
+                                <div class="voice-stat-value">35</div>
+                                <div class="voice-stat-label">分钟</div>
+                            </div>
+                            <div class="voice-stat-item">
+                                <div class="voice-stat-icon">❤️</div>
+                                <div class="voice-stat-value">8</div>
+                                <div class="voice-stat-label">收藏</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page" id="page-family">
+                <div class="page-header">
+                    <h1 class="page-title">👨‍👩‍👧 家属互动</h1>
+                    <span style="font-size: 12px; color: #9ca3af;">家人的陪伴是最好的力量</span>
+                </div>
+                <div class="content-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <span>💌 来自家人的鼓励</span>
+                            <span style="font-size: 12px; color: #10b981; margin-left: auto;">● 3位家属在线</span>
+                        </div>
+                        <div class="family-dashboard">
+                            <div class="family-stat-card">
+                                <div class="family-stat-icon">📨</div>
+                                <div class="family-stat-content">
+                                    <div class="family-stat-number">5</div>
+                                    <div class="family-stat-text">条消息</div>
+                                </div>
+                            </div>
+                            <div class="family-stat-card">
+                                <div class="family-stat-icon">❤️</div>
+                                <div class="family-stat-content">
+                                    <div class="family-stat-number">12</div>
+                                    <div class="family-stat-text">个爱心</div>
+                                </div>
+                            </div>
+                            <div class="family-stat-card">
+                                <div class="family-stat-icon">⏰</div>
+                                <div class="family-stat-content">
+                                    <div class="family-stat-number">2</div>
+                                    <div class="family-stat-text">小时等待</div>
+                                </div>
+                            </div>
+                            <div class="family-stat-card">
+                                <div class="family-stat-icon">🌟</div>
+                                <div class="family-stat-content">
+                                    <div class="family-stat-number">3</div>
+                                    <div class="family-stat-text">位家属</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="family-messages" id="familyMessages"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">👨‍👩‍👧 在线家属</div>
+                        <div class="online-family-list">
+                            <div class="online-family-item">
+                                <div class="online-family-avatar">👨</div>
+                                <div class="online-family-info">
+                                    <div class="online-family-name">丈夫</div>
+                                    <div class="online-family-status">● 在线</div>
+                                </div>
+                            </div>
+                            <div class="online-family-item">
+                                <div class="online-family-avatar">👩</div>
+                                <div class="online-family-info">
+                                    <div class="online-family-name">妈妈</div>
+                                    <div class="online-family-status">● 在线</div>
+                                </div>
+                            </div>
+                            <div class="online-family-item">
+                                <div class="online-family-avatar">👵</div>
+                                <div class="online-family-info">
+                                    <div class="online-family-name">婆婆</div>
+                                    <div class="online-family-status">● 在线</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">💬 发送感谢</div>
+                        <div class="thank-you-section">
+                            <textarea class="thank-you-input" placeholder="向家属表达您的感谢..."></textarea>
+                            <button class="thank-you-btn">发送感谢 💝</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page" id="page-help">
+                <div class="page-header">
+                    <h1 class="page-title">❓ 帮助中心</h1>
+                    <span style="font-size: 12px; color: #9ca3af;">全方位使用指南，助您顺利分娩</span>
+                </div>
+                <div class="content-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-title">
+                            <span>📚 使用指南</span>
+                        </div>
+                        <div class="help-grid">
+                            <div class="help-card">
+                                <div class="help-card-icon">📱</div>
+                                <div class="help-card-title">监测数据</div>
+                                <div class="help-card-content">
+                                    <p>首页实时显示胎心率、宫缩压力、用力协调性、疲劳指数、疼痛指数、出血量等数据。</p>
+                                    <p class="help-tip">💡 数据每3秒自动更新，绿色正常，黄色需注意。</p>
+                                </div>
+                            </div>
+                            <div class="help-card">
+                                <div class="help-card-icon">🎵</div>
+                                <div class="help-card-title">语音引导</div>
+                                <div class="help-card-content">
+                                    <p>点击"语音"页面，选择适合当前产程阶段的语音，点击即可播放。</p>
+                                    <p class="help-tip">💡 共25条专业语音，分为呼吸、鼓励、放松、用力四大类。</p>
+                                </div>
+                            </div>
+                            <div class="help-card">
+                                <div class="help-card-icon">💌</div>
+                                <div class="help-card-title">家属互动</div>
+                                <div class="help-card-content">
+                                    <p>在"家属互动"页面可以查看家属发送的鼓励消息，消息会实时显示。</p>
+                                    <p class="help-tip">💡 点击播放按钮可以语音朗读消息内容。</p>
+                                </div>
+                            </div>
+                            <div class="help-card">
+                                <div class="help-card-icon">🌬️</div>
+                                <div class="help-card-title">呼吸技巧</div>
+                                <div class="help-card-content">
+                                    <p><strong>深呼吸：</strong>宫缩开始时使用，缓解紧张</p>
+                                    <p><strong>浅快呼吸：</strong>宫缩强烈时使用，像吹蜡烛</p>
+                                    <p><strong>哈气：</strong>宝宝即将娩出时使用，避免撕裂</p>
+                                </div>
+                            </div>
+                            <div class="help-card">
+                                <div class="help-card-icon">💪</div>
+                                <div class="help-card-title">用力技巧</div>
+                                <div class="help-card-content">
+                                    <p><strong>正确姿势：</strong>下巴贴胸，双手拉扶手，背部贴床</p>
+                                    <p><strong>用力方法：</strong>深吸气屏住，像排便一样向下用力，持续10秒</p>
+                                    <p class="help-tip">💡 宫缩间隙抓紧休息，喝水补充体力。</p>
+                                </div>
+                            </div>
+                            <div class="help-card">
+                                <div class="help-card-icon">🚨</div>
+                                <div class="help-card-title">紧急情况</div>
+                                <div class="help-card-content">
+                                    <p>如有任何不适，请立即呼叫医护人员。系统监测到异常时会自动提醒。</p>
+                                    <p class="help-tip">⚠️ 紧急联系电话：17335387598</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">� 数据参考范围</div>
+                        <div class="data-reference-list">
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">胎心率</span>
+                                <span class="data-ref-value">110-160 bpm</span>
+                            </div>
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">宫缩压力</span>
+                                <span class="data-ref-value">50-80 mmHg</span>
+                            </div>
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">协调性</span>
+                                <span class="data-ref-value">>70%</span>
+                            </div>
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">疲劳指数</span>
+                                <span class="data-ref-value"><60%</span>
+                            </div>
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">疼痛指数</span>
+                                <span class="data-ref-value">1-10级</span>
+                            </div>
+                            <div class="data-reference-item">
+                                <span class="data-ref-label">出血量</span>
+                                <span class="data-ref-value"><500ml</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🏥 医院服务</div>
+                        <div class="hospital-service-list">
+                            <div class="hospital-service-item">
+                                <span class="service-icon">📞</span>
+                                <div class="service-info">
+                                    <div class="service-label">产科咨询热线</div>
+                                    <div class="service-value">17335387598</div>
+                                </div>
+                            </div>
+                            <div class="hospital-service-item">
+                                <span class="service-icon">📱</span>
+                                <div class="service-info">
+                                    <div class="service-label">技术支持</div>
+                                    <div class="service-value">15713651983</div>
+                                </div>
+                            </div>
+                            <div class="hospital-service-item">
+                                <span class="service-icon">⏰</span>
+                                <div class="service-info">
+                                    <div class="service-label">服务时间</div>
+                                    <div class="service-value">24小时</div>
+                                </div>
+                            </div>
+                            <div class="hospital-service-item">
+                                <span class="service-icon">📍</span>
+                                <div class="service-info">
+                                    <div class="service-label">医院地址</div>
+                                    <div class="service-value">河南省安阳市文峰区</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let trendChart = null;
+        let contractionChart = null;
+        let fetalHeartChart = null;
+        
+        const voiceLibrary = [
+            { id: 1, category: 'breathing', title: '深呼吸引导', icon: '🌊', duration: '2:30', text: '亲爱的，现在让我们一起来做深呼吸。慢慢地，用鼻子吸气，感受空气充满你的肺部。一、二、三、四。很好。现在，慢慢地用嘴巴呼气，把所有的紧张都呼出去.你做得非常好。' },
+            { id: 2, category: 'encouragement', title: '加油鼓励', icon: '💪', duration: '1:45', text: '亲爱的，我想告诉你，你真的非常了不起。从怀孕到现在，你已经经历了那么多，每一步都走得那么坚强。你是最棒的妈妈，你一定可以的！' },
+            { id: 3, category: 'relaxation', title: '放松练习', icon: '😌', duration: '5:00', text: '现在，让我们一起来放松身体的每一个部位。闭上眼睛,把注意力集中在你的额头上.感受那里的紧张，然后慢慢地让它舒展开来.很好。现在放松你的肩膀，让它们自然下垂.你做得非常好。' },
+            { id: 4, category: 'pushing', title: '用力指导', icon: '🔥', duration: '3:20', text: '当宫缩来临时，这是你帮助宝宝来到这个世界的重要时刻。首先，深吸一口气，屏住呼吸。然后，像排便一样向下用力。你做得非常好！' },
+            { id: 5, category: 'breathing', title: '拉玛泽呼吸法', icon: '🌬️', duration: '4:15', text: '现在让我们来练习拉玛泽呼吸法。这是一种可以帮助你缓解疼痛的专业呼吸方法。首先，廓清式呼吸。深深地吸气，慢慢地呼气，放松全身。很好。' },
+            { id: 6, category: 'relaxation', title: '想象放松', icon: '🌈', duration: '6:00', text: '现在，让我们一起去一个宁静美丽的地方。闭上眼睛，想象你正站在一片柔软的沙滩上。温暖的海风轻轻吹拂着你的脸庞。你感到无比的放松和安宁。' },
+            { id: 7, category: 'encouragement', title: '家人的支持', icon: '👨‍👩‍👧', duration: '2:00', text: '亲爱的，我是你最爱的人。我想告诉你，你真的太勇敢了。看着你为了我们的宝宝付出这么多，我既心疼又骄傲。我爱你，我们全家都爱你。加油！' },
+            { id: 8, category: 'pushing', title: '宝宝即将到来', icon: '👶', duration: '3:45', text: '亲爱的，现在你已经进入第二产程了，宝宝很快就要和你见面了！这是一个非常激动人心的时刻。坚持住，你是最伟大的妈妈！' },
+            { id: 9, category: 'relaxation', title: '疼痛缓解技巧', icon: '💆', duration: '4:30', text: '亲爱的，现在让我来教你一些缓解疼痛的方法。首先是按摩法，可以让陪伴的人轻轻按摩你的腰背部。其次是热敷法。记住，疼痛是暂时的，宝宝很快就会来到你身边。' },
+            { id: 10, category: 'breathing', title: '第一产程指导', icon: '⏰', duration: '5:00', text: '亲爱的，第一产程是宫口扩张的过程，分为潜伏期和活跃期。在潜伏期，你可以多走动，保存体力。进入活跃期后，要专注于呼吸。你做得非常好！' },
+            { id: 11, category: 'encouragement', title: '相信自己', icon: '⭐', duration: '2:30', text: '亲爱的，我想让你知道，你的身体是为分娩而设计的。你的骨盆、你的子宫、你的每一个细胞，都在为这一刻做准备。相信你的身体，它知道该怎么做。你一定可以的！' },
+            { id: 12, category: 'relaxation', title: '分娩球运动', icon: '⚽', duration: '3:30', text: '亲爱的，分娩球是一个非常好的工具。坐在分娩球上，双脚分开与肩同宽，轻轻地上下弹动，或者左右摇摆骨盆。这可以帮助宝宝更好地下降。' },
+            { id: 13, category: 'relaxation', title: '宫缩间隙休息', icon: '🛋️', duration: '2:00', text: '亲爱的，现在宫缩暂时停止了，这是你休息的好时机。闭上眼睛，让全身的肌肉都放松下来。喝几口水，补充水分。你的身体正在积蓄力量。' },
+            { id: 14, category: 'relaxation', title: '正念冥想', icon: '🧘', duration: '5:30', text: '亲爱的，现在让我们来做一次正念冥想。找一个舒服的姿势，轻轻闭上眼睛。把注意力集中在你的呼吸上。感受宝宝在你肚子里的存在。你们是相连的，你们一起努力。' },
+            { id: 15, category: 'pushing', title: '第三产程指导', icon: '🌟', duration: '3:00', text: '亲爱的，恭喜你！宝宝已经出生了！现在进入第三产程，胎盘即将娩出。助产士会指导你轻轻用力。这时候你可以把宝宝抱在怀里，进行皮肤接触。你做得非常棒！' },
+            { id: 16, category: 'encouragement', title: '产前心理调适', icon: '🌸', duration: '4:00', text: '亲爱的，分娩不仅是身体的挑战，也是心理的考验。首先，接受你的情绪。紧张、害怕、期待，这些都是正常的。其次，相信医疗团队。你做得非常好！' },
+            { id: 17, category: 'breathing', title: '分娩镇痛知识', icon: '💉', duration: '3:00', text: '亲爱的，如果你觉得疼痛难以忍受，有一些镇痛方法可以帮助你。首先是药物镇痛，比如硬膜外麻醉。其次是非药物镇痛。无论你选择什么，我们都支持你！' },
+            { id: 18, category: 'pushing', title: '会阴保护指导', icon: '🛡️', duration: '2:30', text: '亲爱的，在宝宝即将娩出时，助产士会指导你如何保护会阴。当助产士说不要用力时，你要快速哈气。配合助产士的节奏非常重要。你做得非常好！' },
+            { id: 19, category: 'encouragement', title: '产后恢复指导', icon: '💝', duration: '4:30', text: '亲爱的，恭喜你顺利分娩！首先，产后要尽早排尿。其次，注意观察恶露的颜色和量。第三，保持会阴清洁。你是最伟大的妈妈！' },
+            { id: 20, category: 'encouragement', title: '积极自我暗示', icon: '✨', duration: '2:00', text: '亲爱的，现在让我们来练习积极的自我暗示。跟着我重复这些话：我很坚强，我可以做到。我的身体知道该怎么做。每一次宫缩都让宝宝更近一步。我是最棒的妈妈！' },
+            { id: 21, category: 'pushing', title: '分娩姿势指导', icon: '🧍', duration: '3:30', text: '亲爱的，在分娩过程中，你可以尝试不同的姿势。首先是站立或走动。其次是坐姿。第三是跪姿。第四是侧卧。尝试不同的姿势，找到最适合你的。' },
+            { id: 22, category: 'pushing', title: '最后的冲刺', icon: '🏆', duration: '2:30', text: '亲爱的，现在是最关键的时刻！宝宝马上就要来到这个世界了！每一次用力都让宝宝更近一步。助产士说看到宝宝的头了！继续加油！你是最棒的妈妈！' },
+            { id: 23, category: 'relaxation', title: '音乐放松疗法', icon: '🎵', duration: '4:00', text: '亲爱的，音乐是一种神奇的放松工具。现在，想象你正在听一首轻柔的音乐。让音乐流过你的身体，带走所有的紧张和疲惫。随着音乐的节奏，你的呼吸变得更加平稳。' },
+            { id: 24, category: 'relaxation', title: '夜间分娩指导', icon: '🌙', duration: '2:30', text: '亲爱的，如果你在夜间分娩，有一些特别的建议。首先，在宫缩间隙尽量休息。其次，保持房间光线柔和。第三，可以听一些舒缓的音乐。夜间分娩其实有它的好处，环境更安静。' },
+            { id: 25, category: 'breathing', title: '分娩中的营养补充', icon: '🍎', duration: '2:00', text: '亲爱的，在分娩过程中保持体力非常重要。你可以吃一些容易消化的食物，比如粥、面条、能量棒等。也可以喝一些运动饮料或蜂蜜水来补充能量。你做得非常好！' }
+        ];
+        
+        const familyMessages = [
+            { sender: '丈夫', avatar: '👨', time: '刚刚', text: '亲爱的，你是最棒的！我们一起加油！' },
+            { sender: '妈妈', avatar: '�', time: '5分钟前', text: '宝贝加油，妈妈在外面等你！' },
+            { sender: '婆婆', avatar: '👵', time: '10分钟前', text: '孩子，辛苦了，我们全家都支持你！' },
+            { sender: '姐姐', avatar: '👧', time: '15分钟前', text: '妹妹，加油！等宝宝出来我第一个抱！' },
+            { sender: '爸爸', avatar: '👴', time: '20分钟前', text: '闺女，爸爸在外面等着，你一定行的！' }
+        ];
+        
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                timeZone: 'Asia/Shanghai',
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit',
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false
+            };
+            const timeStr = now.toLocaleString('zh-CN', options);
+            document.getElementById('currentTime').textContent = timeStr;
+            const monitorTime = document.getElementById('monitorTime');
+            if (monitorTime) monitorTime.textContent = timeStr;
+        }
+        
+        function switchPage(pageId, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            if (element) {
+                element.classList.add('active');
+            }
+        }
+        
+        let breathingInterval = null;
+        let breathingPhase = 'inhale';
+        
+        function startBreathing() {
+            if (breathingInterval) return;
+            
+            const circle = document.getElementById('breathingCircle');
+            const text = document.getElementById('breathingText');
+            let phase = 0;
+            
+            breathingInterval = setInterval(() => {
+                phase = (phase + 1) % 8;
+                if (phase < 4) {
+                    text.innerHTML = '吸气... <br>慢慢吸入';
+                    circle.style.transform = 'scale(1.2)';
+                } else {
+                    text.innerHTML = '呼气... <br>慢慢呼出';
+                    circle.style.transform = 'scale(1)';
+                }
+            }, 1000);
+        }
+        
+        function stopBreathing() {
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+            }
+            const text = document.getElementById('breathingText');
+            text.innerHTML = '跟随圆圈的节奏呼吸<br>吸气... 呼气...';
+        }
+        
+        function initCharts() {
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+                    datasets: [{
+                        label: '胎心率',
+                        data: [138, 140, 142, 145, 142, 143],
+                        borderColor: '#ec407a',
+                        backgroundColor: 'rgba(236, 64, 122, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#ec407a',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 120,
+                            max: 160,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+            
+            const ctx2 = document.getElementById('contractionTrendChart');
+            if (ctx2) {
+                new Chart(ctx2.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+                        datasets: [{
+                            label: '宫缩压力',
+                            data: [45, 52, 58, 62, 65, 68],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#3b82f6',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+        
+        function renderVoiceList() {
+            const container = document.getElementById('voiceList');
+            if (!container) return;
+            container.innerHTML = voiceLibrary.map(v => `
+                <div class="voice-item" onclick="playVoiceById(${v.id})">
+                    <div class="voice-icon">${v.icon}</div>
+                    <div class="voice-info">
+                        <div class="voice-title">${v.title}</div>
+                        <div class="voice-duration">${v.duration}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderFamilyMessages() {
+            const container = document.getElementById('familyMessages');
+            if (!container) return;
+            container.innerHTML = familyMessages.map(m => `
+                <div class="message-item">
+                    <div class="message-header">
+                        <div class="message-avatar">${m.avatar}</div>
+                        <div class="message-sender">${m.sender}</div>
+                        <div class="message-time">${m.time}</div>
+                    </div>
+                    <div class="message-text">${m.text}</div>
+                    <div class="message-actions">
+                        <button class="message-btn play" onclick="speakText('${m.text.replace(/'/g, "\\'")}')">🔊 播放</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function playVoiceById(id) {
+            const voice = voiceLibrary.find(v => v.id === id);
+            if (voice) {
+                speakText(voice.text);
+            }
+        }
+        
+        function playVoice(category) {
+            const voices = voiceLibrary.filter(v => v.category === category);
+            if (voices.length > 0) {
+                const voice = voices[Math.floor(Math.random() * voices.length)];
+                speakText(voice.text);
+            }
+        }
+        
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert(text);
+            }
+        }
+        
+        function simulateData() {
+            const heartRate = 130 + Math.floor(Math.random() * 25);
+            const contraction = 50 + Math.floor(Math.random() * 30);
+            const coordination = 60 + Math.floor(Math.random() * 30);
+            const fatigue = 40 + Math.floor(Math.random() * 30);
+            const pain = Math.floor(Math.random() * 8) + 1;
+            const bleeding = 50 + Math.floor(Math.random() * 80);
+            
+            const heartRateEl = document.getElementById('heartRate');
+            const contractionEl = document.getElementById('contraction');
+            const coordinationEl = document.getElementById('coordination');
+            const fatigueEl = document.getElementById('fatigue');
+            const painEl = document.getElementById('pain');
+            const bleedingEl = document.getElementById('bleeding');
+            
+            if (heartRateEl) heartRateEl.textContent = heartRate;
+            if (contractionEl) contractionEl.textContent = contraction;
+            if (coordinationEl) coordinationEl.textContent = coordination;
+            if (fatigueEl) fatigueEl.textContent = fatigue;
+            if (painEl) painEl.textContent = pain;
+            if (bleedingEl) bleedingEl.textContent = bleeding;
+            
+            const monitorHeartRate = document.getElementById('monitorHeartRate');
+            const monitorContraction = document.getElementById('monitorContraction');
+            const monitorCoordination = document.getElementById('monitorCoordination');
+            const monitorFatigue = document.getElementById('monitorFatigue');
+            const monitorPain = document.getElementById('monitorPain');
+            const monitorBleeding = document.getElementById('monitorBleeding');
+            
+            if (monitorHeartRate) monitorHeartRate.textContent = heartRate;
+            if (monitorContraction) monitorContraction.textContent = contraction;
+            if (monitorCoordination) monitorCoordination.textContent = coordination;
+            if (monitorFatigue) monitorFatigue.textContent = fatigue;
+            if (monitorPain) monitorPain.textContent = pain;
+            if (monitorBleeding) monitorBleeding.textContent = bleeding;
+            
+            const heartBar = document.getElementById('heartBar');
+            const contractionBar = document.getElementById('contractionBar');
+            const coordinationBar = document.getElementById('coordinationBar');
+            const fatigueBar = document.getElementById('fatigueBar');
+            const bleedingBar = document.getElementById('bleedingBar');
+            
+            if (heartBar) heartBar.style.width = Math.min((heartRate / 200) * 100, 100) + '%';
+            if (contractionBar) contractionBar.style.width = contraction + '%';
+            if (coordinationBar) coordinationBar.style.width = coordination + '%';
+            if (fatigueBar) fatigueBar.style.width = fatigue + '%';
+            if (bleedingBar) bleedingBar.style.width = Math.min((bleeding / 500) * 100, 100) + '%';
+            
+            const painDots = document.querySelectorAll('.pain-dot');
+            painDots.forEach((dot, index) => {
+                dot.classList.toggle('active', index < pain);
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            initCharts();
+            renderVoiceList();
+            renderFamilyMessages();
+            setInterval(simulateData, 3000);
+            playPatientWelcomeVoice();
+        });
+        
+        function playPatientWelcomeVoice() {
+            const speechSynthesis = window.speechSynthesis;
+            if (!speechSynthesis) return;
+            
+            const welcomeMessages = [
+                '亲爱的准妈妈，欢迎您来到产妇端。在这里，您可以实时查看产程数据，接收家人的鼓励，还有专业的语音引导陪伴您。祝您一切顺利！',
+                '准妈妈您好，欢迎进入产妇端。我们将全程陪伴您，提供专业的产程监测和温馨的语音引导。加油，您一定可以的！',
+                '欢迎回来！您的产程数据一切正常，请保持放松心情。我们一直在这里陪伴您。'
+            ];
+            
+            const message = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+            
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.8;
+            
+            utterance.onerror = (e) => {
+                console.log('欢迎语音播放出错:', e);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
